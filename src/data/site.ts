@@ -12,12 +12,16 @@ export const CONTACT = {
   location: 'CDMX, México',
 } as const;
 
-/** Office hours (owner, 2026-12-08), shown on /contacto and in the Organization JSON-LD. */
+/**
+ * Office hours (brand kit; owner, 2026-12-08: «con sabado esta bien»), shown on /contacto and in
+ * the Organization JSON-LD (one OpeningHoursSpecification per range).
+ */
 export const HOURS = {
-  text: 'Lunes a viernes, de 9:00 a 18:00 (hora del centro de México)',
-  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-  opens: '09:00',
-  closes: '18:00',
+  text: 'Lunes a viernes, de 9:00 a 18:00; sábado, de 9:00 a 14:00 (hora del centro de México)',
+  ranges: [
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+    { days: ['Saturday'], opens: '09:00', closes: '14:00' },
+  ],
 } as const;
 
 /** How long we take to answer a message (owner, 2026-12-08). */

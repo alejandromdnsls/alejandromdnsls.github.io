@@ -210,16 +210,19 @@ describe('contact hours and next steps', () => {
   test('contact shows the hours, the three next steps with the response time, and the JSON-LD hours', () => {
     const html = byPath('/contacto/');
     const t = text(html);
-    assert.ok(t.includes(HOURS.text), 'hours text');
+    assert.ok(t.includes('Lunes a viernes, de 9:00 a 18:00; sábado, de 9:00 a 14:00 (hora del centro de México)'), 'hours text');
+    assert.equal(HOURS.text, 'Lunes a viernes, de 9:00 a 18:00; sábado, de 9:00 a 14:00 (hora del centro de México)');
     assert.match(t, /Qué pasa después de escribirnos/);
     for (const step of NEXT_STEPS) assert.ok(t.includes(step), `step: ${step}`);
     assert.match(t, new RegExp(RESPONSE_TIME));
     const org = jsonLd(html).find((d) => d['@type'] === 'Organization');
-    const spec = org?.contactPoint?.hoursAvailable;
-    assert.equal(spec?.['@type'], 'OpeningHoursSpecification');
-    assert.deepEqual(spec.dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
-    assert.equal(spec.opens, '09:00');
-    assert.equal(spec.closes, '18:00');
+    const specs = org?.contactPoint?.hoursAvailable;
+    assert.ok(Array.isArray(specs) && specs.length === 2, 'two opening-hours ranges');
+    for (const s of specs) assert.equal(s['@type'], 'OpeningHoursSpecification');
+    assert.deepEqual(specs.map((s) => [s.dayOfWeek, s.opens, s.closes]), [
+      [['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], '09:00', '18:00'],
+      [['Saturday'], '09:00', '14:00'],
+    ]);
   });
 });
 
