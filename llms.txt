@@ -3,7 +3,7 @@
 > Pyramidev Technologies, S.A. de C.V. es una empresa de desarrollo de software a la medida en la Ciudad de México. Diseña y construye sistemas para operaciones que no pueden detenerse: estacionamientos, pagos, control de acceso y operación de punta a punta.
 
 - Equipo con más de 10 años desarrollando software.
-- Trabaja con pocos clientes y en proyectos grandes, principalmente en aeropuertos de México y gobierno.
+- Trabaja con pocos clientes y en proyectos grandes, principalmente en el sector público.
 - Por acuerdos de confidencialidad no publica el nombre de todos sus clientes; esos casos se describen sin identificar a quien los contrató.
 - Precios en pesos mexicanos (MXN).
 
@@ -26,6 +26,14 @@
 - [Gestión de reportes y control](https://www.pyramidev.com.mx/servicios#control-reportes): reportes oficiales que cuadran al centavo, permisos por rol y bitácoras que no se pueden alterar.
 - [Sistemas de operación de punta a punta](https://www.pyramidev.com.mx/servicios#operacion-integral): sistemas que reemplazan hojas de cálculo y dan seguimiento al cliente final.
 
+## Soluciones (una página por necesidad)
+
+- [Desarrollo de software a la medida](https://www.pyramidev.com.mx/desarrollo-de-software-a-la-medida): cuándo conviene, qué se construye, cómo se trabaja por etapas y de quién es el código.
+- [Desarrollo de aplicaciones web y móviles](https://www.pyramidev.com.mx/desarrollo-de-aplicaciones-web-y-moviles): paneles, apps y portales para cada rol, sobre la misma información.
+- [ERP a la medida](https://www.pyramidev.com.mx/erp-a-la-medida): cotizaciones, inventario, compras y cobranza en un solo sistema, por módulos; cuándo conviene un ERP comercial.
+- [Integración de facturación electrónica CFDI](https://www.pyramidev.com.mx/integracion-facturacion-cfdi): conexión con un PAC, factura global, autofacturación y conciliación de cobros.
+- [Impresoras térmicas y etiquetas con QR](https://www.pyramidev.com.mx/impresoras-termicas-y-etiquetas-qr): suministro, instalación y consumibles; línea de venta de equipo, separada del desarrollo.
+
 ## Productos y casos
 
 - [Casos de estudio](https://www.pyramidev.com.mx/casos): proyectos reales; los clientes no públicos se describen sin nombre.
@@ -39,10 +47,11 @@
 
 - [Inicio](https://www.pyramidev.com.mx/)
 - Correo: hola@pyramidev.com.mx
-- Teléfono y WhatsApp: +52 55 4535 1951
+- Teléfono y WhatsApp: +52 55 2190 2339
 - [Nosotros](https://www.pyramidev.com.mx/nosotros)
+- [Cuéntanos tu proyecto (brief por pasos)](https://www.pyramidev.com.mx/brief/): las preguntas se ajustan al tipo de proyecto; arma un mensaje que se envía por WhatsApp. Nunca pide presupuesto.
 - [Contacto](https://www.pyramidev.com.mx/contacto)
-- [Preguntas frecuentes](https://www.pyramidev.com.mx/#preguntas-frecuentes)
+- [Preguntas frecuentes](https://www.pyramidev.com.mx/preguntas-frecuentes/): todas las respuestas del sitio por tema (cómo trabajamos, pagos, garantía y cada servicio).
 
 ## Avisos legales
 
