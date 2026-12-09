@@ -13,6 +13,12 @@ export const CONTACT = {
 } as const;
 
 /**
+ * Form service that records every lead and forwards it to hola@ by e-mail (Formspree; named in the
+ * privacy notice). Contact and brief post here; without JavaScript the forms post here directly.
+ */
+export const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
+
+/**
  * Office hours (brand kit; owner, 2026-12-08: «con sabado esta bien»), shown on /contacto and in
  * the Organization JSON-LD (one OpeningHoursSpecification per range).
  */

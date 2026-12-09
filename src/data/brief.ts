@@ -452,6 +452,49 @@ function buildMessage(head: string, rows: [string, string][], rawComments: strin
   return text;
 }
 
+export interface SendTarget {
+  channel: 'whatsapp' | 'correo';
+  label: string;
+  /** wa.me link for WhatsApp; empty for e-mail (sent through the form service). */
+  href: string;
+  /** The message: what WhatsApp opens with, and the summary stored by the form service. */
+  text: string;
+}
+
+/**
+ * Where a message goes, by preferred channel (owner, 2026-12-09: «si pide wa se cree en wa si dice
+ * correo sea por correo, si es llamada por wa»): WhatsApp and Llamada open WhatsApp (a call request
+ * starts with «Prefiero que me llamen al …»); Correo is sent through the form service only. Every
+ * channel also records the lead in the form service first (src/scripts/send-by-channel.ts).
+ */
+export function sendBy(channel: string, phone: string, message: string, whatsappNumber: string): SendTarget {
+  if (channel === 'Correo') return { channel: 'correo', label: 'Enviar por correo', href: '', text: message };
+  const ten = normalizeMxPhone(phone);
+  const text = channel === 'Llamada' && ten ? `Prefiero que me llamen al ${formatMxPhone(ten)}.\n\n${message}` : message;
+  return { channel: 'whatsapp', label: 'Enviar por WhatsApp', href: whatsappHref(whatsappNumber, text), text };
+}
+
+export const briefSend = (values: BriefValues, whatsappNumber: string): SendTarget =>
+  sendBy(one(values.canal_preferido), one(values.telefono), composeBrief(values), whatsappNumber);
+
+export const contactSend = (values: BriefValues, whatsappNumber: string): SendTarget =>
+  sendBy(one(values.canal_preferido), one(values.telefono), composeContact(values), whatsappNumber);
+
+export const CONTACT_SUBJECT = 'Contacto desde pyramidev.com.mx';
+
+/**
+ * Fields posted to the form service: the answers that apply (sanitize), the readable summary
+ * (`resumen`), the e-mail subject (`_subject`) and the honeypot (`_gotcha`, so bots are dropped).
+ */
+export function leadFields(values: BriefValues, summary: string, subject: string): Record<string, string | string[]> {
+  const { values: clean } = sanitize(values);
+  const out: Record<string, string | string[]> = {};
+  for (const [k, v] of Object.entries(clean)) if (v !== undefined && (Array.isArray(v) ? v.length : v !== '')) out[k] = v;
+  out.resumen = summary;
+  out._subject = subject;
+  return out;
+}
+
 export const whatsappHref = (number: string, text: string): string => `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 
 export const mailtoHref = (email: string, text: string): string =>

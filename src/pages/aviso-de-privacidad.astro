@@ -22,7 +22,7 @@ const arcoEmail = CONTACT.email;
 >
   <h2>Identidad y domicilio del responsable</h2>
   <p>
-    <strong>{COMPANY.legalName}</strong> (en adelante, «el Responsable»), con Registro Federal de Contribuyentes {COMPANY.rfc} y domicilio en {COMPANY.address}, es responsable del tratamiento de los datos personales que usted proporcione a través del sitio {site}, de su formulario y de los canales de contacto que en él se indican, en términos de la {LAW_NAME} (en adelante, «la Ley»).
+    <strong>{COMPANY.legalName}</strong> (en adelante, «el Responsable»), con Registro Federal de Contribuyentes {COMPANY.rfc} y domicilio en {COMPANY.address}, es responsable del tratamiento de los datos personales que usted proporcione a través del sitio {site}, de sus formularios (contacto y brief del proyecto) y de los canales de contacto que en él se indican, en términos de la {LAW_NAME} (en adelante, «la Ley»).
   </p>
   <p>
     Contacto: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> · Teléfono y WhatsApp: {CONTACT.phone.display}.
@@ -32,7 +32,7 @@ const arcoEmail = CONTACT.email;
   <h2>Datos personales que tratamos</h2>
   <p>Para las finalidades de este aviso tratamos las siguientes categorías de datos personales:</p>
   <ul>
-    <li>Datos de identificación y contacto que usted escribe en el formulario: nombre, empresa, correo electrónico y número de teléfono, además del tipo de proyecto que le interesa.</li>
+    <li>Datos de identificación y contacto que usted escribe en los formularios: nombre, empresa, correo electrónico y número de teléfono, además del tipo de proyecto que le interesa, lo que nos cuenta de su proyecto en el brief y el medio por el que prefiere que lo contactemos.</li>
     <li>El contenido de los mensajes que usted nos envía por el formulario, el correo electrónico o WhatsApp, y el número desde el que nos escribe por WhatsApp.</li>
     <li>Datos técnicos de la visita que registra el proveedor de alojamiento del sitio al servir las páginas, como la dirección IP, el navegador y la fecha de la visita.</li>
     {HAS_NON_ESSENTIAL && (
@@ -48,7 +48,7 @@ const arcoEmail = CONTACT.email;
     <li>Responder a su solicitud de contacto, información o cotización.</li>
     <li>Darle seguimiento por el medio que usted eligió (correo electrónico, teléfono o WhatsApp).</li>
     <li>Preparar y enviar la propuesta o cotización que usted solicite.</li>
-    <li>Proteger el sitio y su formulario contra fraude y uso indebido.</li>
+    <li>Proteger el sitio y sus formularios contra fraude y uso indebido.</li>
   </ul>
   <p>
     <strong>Finalidades adicionales.</strong> Hoy no tratamos sus datos para finalidades adicionales: no le enviamos publicidad ni información comercial que usted no haya pedido. Si esto cambia, le pediremos su consentimiento antes de hacerlo y podrá negarse sin que ello afecte la atención de su solicitud.
@@ -91,7 +91,7 @@ const arcoEmail = CONTACT.email;
   <p>Para operar el sitio y atender su solicitud usamos proveedores que tratan los datos por nuestra cuenta y bajo nuestras instrucciones (remisiones):</p>
   <ul>
     <li><strong>GitHub</strong> (GitHub Pages), que aloja y sirve el sitio.</li>
-    <li><strong>Formspree</strong>, que recibe lo que usted escribe en el formulario de contacto y nos lo reenvía por correo electrónico.</li>
+    <li><strong>Formspree</strong>, que recibe lo que usted escribe en el formulario de contacto y en el brief del proyecto, y nos lo reenvía por correo electrónico. Lo recibe aunque usted elija que lo contactemos por WhatsApp o por teléfono.</li>
     <li>Nuestro proveedor de correo electrónico, en el que recibimos y respondemos sus mensajes.</li>
     <li><strong>WhatsApp</strong>, cuando usted decide escribirnos por ese medio.</li>
     {HAS_NON_ESSENTIAL && (

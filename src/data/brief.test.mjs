@@ -217,3 +217,42 @@ test('the message says how the person prefers to be contacted', () => {
   const s = composeBrief({ ...contact, grupo: 'sitio', sitio_paginas: '2 a 5', canal_preferido: 'Correo', telefono: '' });
   assert.match(s, /\*Prefiere:\* Correo a ana@example\.com/);
 });
+
+test('the send action follows the preferred channel; e-mail goes to the form service, never mailto', async () => {
+  const { briefSend, contactSend, composeContact } = await import('./brief.ts');
+  const base = { ...contact, grupo: 'sitio', sitio_paginas: '2 a 5', telefono: '55-1234-5678', correo: 'ana@example.com' };
+  const n = CONTACT.whatsapp.number;
+
+  const wa = briefSend({ ...base, canal_preferido: 'WhatsApp' }, n);
+  assert.equal(wa.channel, 'whatsapp');
+  assert.equal(wa.label, 'Enviar por WhatsApp');
+  assert.ok(wa.href.startsWith(`https://wa.me/${n}?text=`));
+  assert.equal(decodeURIComponent(wa.href.split('text=')[1]), wa.text);
+  assert.ok(wa.text.startsWith('Hola, Pyramidev.'));
+
+  const call = briefSend({ ...base, canal_preferido: 'Llamada' }, n);
+  assert.equal(call.channel, 'whatsapp');
+  assert.ok(call.text.startsWith('Prefiero que me llamen al 55 1234 5678.\n\nHola, Pyramidev.'));
+
+  const mail = briefSend({ ...base, canal_preferido: 'Correo' }, n);
+  assert.equal(mail.channel, 'correo');
+  assert.equal(mail.label, 'Enviar por correo');
+  assert.equal(mail.href, '');
+  assert.ok(!/^Prefiero que me llamen/.test(mail.text));
+
+  const c = contactSend({ canal_preferido: 'Llamada', telefono: '5512345678', nombre: 'Ana', tipo_de_proyecto: 'Otro', mensaje: 'Hola' }, n);
+  assert.equal(c.channel, 'whatsapp');
+  assert.ok(c.text.startsWith('Prefiero que me llamen al 55 1234 5678.\n\n' + composeContact({ canal_preferido: 'Llamada', telefono: '5512345678', nombre: 'Ana', tipo_de_proyecto: 'Otro', mensaje: 'Hola' })));
+  assert.equal(contactSend({ canal_preferido: 'Correo', email: 'a@b.mx' }, n).channel, 'correo');
+});
+
+test('the form service receives only the answers that apply, the summary and the subject', async () => {
+  const { leadFields, BRIEF_SUBJECT: subject } = await import('./brief.ts');
+  const f = leadFields({ ...contact, grupo: 'sitio', sitio_paginas: '2 a 5', int_tipo: ['ERP'], canal_preferido: 'Correo' }, 'RESUMEN', subject);
+  assert.equal(f.resumen, 'RESUMEN');
+  assert.equal(f._subject, subject);
+  assert.equal(f.sitio_paginas, '2 a 5');
+  assert.equal(f.int_tipo, undefined, 'answer of another project type sent');
+  assert.equal(f._gotcha, 'bot', 'honeypot kept so the form service can drop bots');
+  assert.equal(f.aviso_version, '0.1.0');
+});

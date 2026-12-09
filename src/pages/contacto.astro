@@ -13,11 +13,9 @@ import { breadcrumbJsonLd, type Crumb } from '../lib/breadcrumbs';
 import { CHANNEL_OPTIONS } from '../data/brief';
 import Checkbox from '../components/form/Checkbox.astro';
 import { PROJECT_TYPES } from '../data/services';
-import { CONTACT, HOURS, NEXT_STEPS, WHATSAPP_URL } from '../data/site';
+import { CONTACT, FORM_ENDPOINT, HOURS, NEXT_STEPS, WHATSAPP_URL } from '../data/site';
 import { COMPANY, CONTACT_FORM_ID, PRIVACY_NOTICE } from '../data/legal';
 
-// E-mail path (secondary): Formspree forwards the form to hola@. The primary path opens WhatsApp.
-const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
 const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
 ---
 
@@ -41,7 +39,7 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
         <p class="mb-8 rounded-lg border border-line bg-panel p-5 text-fg-muted">
           ¿Proyecto nuevo? El <a href="/brief/" class="text-link-base underline underline-offset-4 hover:text-link-hover">brief por pasos</a> nos ayuda a entenderlo más rápido.
         </p>
-        <form id="contact-form" action={FORM_ENDPOINT} method="POST" novalidate class="space-y-6" data-whatsapp={CONTACT.whatsapp.number}>
+        <form id="contact-form" action={FORM_ENDPOINT} method="POST" novalidate class="space-y-6" data-whatsapp={CONTACT.whatsapp.number} data-email={CONTACT.email}>
           <ErrorSummary />
           <Choices
             name="canal_preferido"
@@ -87,14 +85,29 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
           <div id="form-status" role="status" aria-live="polite" class="text-base"></div>
 
           <div class="flex flex-wrap gap-3">
+            {/* With JavaScript one control is shown, by the preferred channel; without it, the plain submit posts to the form service. */}
             <a
               href={WHATSAPP_URL}
               target="_blank"
               rel="noopener"
-              data-send="whatsapp"
+              data-send-wa
+              hidden
               class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover"
             >Enviar por WhatsApp</a>
-            <Button type="submit" variant="secondary">Enviar por correo</Button>
+            <button
+              type="button"
+              data-send-mail
+              hidden
+              class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover disabled:opacity-50"
+            >Enviar por correo</button>
+            <span data-nojs-submit><Button type="submit">Enviar</Button></span>
+          </div>
+          <div data-contact-fallback hidden class="space-y-3">
+            <p class="whitespace-pre-line break-words rounded-md border border-line bg-canvas p-4 text-sm text-fg" data-done-summary></p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" data-copy class="inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong px-5 py-3 text-sm font-medium text-fg transition-colors duration-200 hover:border-brand hover:text-link-base">Copiar resumen</button>
+              <span role="status" aria-live="polite" class="text-sm text-fg-muted" data-copy-status></span>
+            </div>
           </div>
         </form>
       </div>
@@ -140,16 +153,20 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
 </BaseLayout>
 
 <script>
-  import { composeContact, whatsappHref, type BriefValues } from '../data/brief';
+  import { CONTACT_SUBJECT, contactSend, type BriefValues } from '../data/brief';
+  import { RESPONSE_TIME } from '../data/site';
   import { clearOnFix, showSummary, validate } from '../scripts/form-validation';
   import { wireContactChannel } from '../scripts/contact-channel';
+  import { copySummary, wireSendByChannel } from '../scripts/send-by-channel';
 
-  // Primary: a real link to WhatsApp carrying the message (works as a plain link, no popup).
-  // Secondary: «Enviar por correo» posts to Formspree. Without JS the form posts normally.
+  // By preferred channel (owner, 2026-12-09): WhatsApp or Llamada → lead to Formspree, then WhatsApp;
+  // Correo → Formspree only. Without JavaScript the form posts to Formspree normally.
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const status = document.getElementById('form-status');
   const summary = form?.querySelector<HTMLElement>('[data-error-summary]') ?? null;
-  const sendWa = form?.querySelector<HTMLAnchorElement>('[data-send="whatsapp"]');
+  const fallback = form?.querySelector<HTMLElement>('[data-contact-fallback]') ?? null;
+  const fallbackText = form?.querySelector<HTMLElement>('[data-done-summary]') ?? null;
+  let lastText = '';
 
   function show(kind: 'ok' | 'error', text: string) {
     if (!status) return;
@@ -163,58 +180,42 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
     if (form) new FormData(form).forEach((v, k) => (out[k] = String(v)));
     return out;
   };
-  const refresh = () => {
-    if (form && sendWa) sendWa.href = whatsappHref(form.dataset.whatsapp ?? '', composeContact(values()));
-  };
 
   if (form) {
-    clearOnFix(form);
-    form.addEventListener('input', refresh);
-    form.addEventListener('change', refresh);
-    refresh();
-  }
-
-  const contact = form ? wireContactChannel(form, 'telefono', 'email') : null;
-  const check = (): boolean => {
-    if (!form) return false;
-    const errors = [...validate(form), ...(contact?.check() ?? [])];
-    showSummary(summary, errors);
-    return errors.length === 0;
-  };
-
-  sendWa?.addEventListener('click', (event) => {
-    if (!check()) {
-      event.preventDefault();
-      return;
-    }
-    refresh();
-    if ((form?.querySelector<HTMLInputElement>('#_gotcha')?.value ?? '') !== '') {
-      event.preventDefault();
-      return;
-    }
-    setTimeout(() => show('ok', 'Listo: abrimos WhatsApp con tu mensaje. Solo falta que lo envíes desde ahí. Si no se abrió, usa «Enviar por correo».'), 0);
-  });
-
-  form?.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (!check()) return;
-    const submit = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-    if (submit) submit.disabled = true;
-    show('ok', 'Enviando…');
     try {
-      const res = await fetch(form.action, {
-        method: 'POST',
-        body: new FormData(form),
-        headers: { Accept: 'application/json' },
+      form.querySelector<HTMLElement>('[data-nojs-submit]')?.setAttribute('hidden', '');
+      const contact = wireContactChannel(form, 'telefono', 'email');
+      clearOnFix(form);
+      const check = (): boolean => {
+        const errors = [...validate(form), ...contact.check()];
+        showSummary(summary, errors);
+        return errors.length === 0;
+      };
+      const number = form.dataset.whatsapp ?? '';
+      wireSendByChannel({
+        form,
+        endpoint: form.action,
+        check,
+        target: () => contactSend(values(), number),
+        fields: (t) => ({ ...(values() as Record<string, string>), resumen: t.text, _subject: CONTACT_SUBJECT }),
+        onDone: (result, t) => {
+          lastText = t.text;
+          if (fallback) fallback.hidden = result !== 'correo-error';
+          if (fallbackText) fallbackText.textContent = t.text;
+          if (result === 'whatsapp') show('ok', 'Listo: guardamos tu información y abrimos WhatsApp con tu mensaje. Solo falta que lo envíes desde ahí.');
+          else if (result === 'correo-ok') {
+            form.reset();
+            show('ok', `Recibimos tu información; te respondemos en ${RESPONSE_TIME} por correo.`);
+          } else show('error', `Error: no pudimos enviar tu información. Copia el resumen y escríbenos a ${form.dataset.email ?? 'hola@pyramidev.com.mx'}, o inténtalo de nuevo.`);
+        },
       });
-      if (!res.ok) throw new Error(String(res.status));
-      form.reset();
-      refresh();
-      show('ok', 'Listo: recibimos tu mensaje. Te respondemos por correo.');
-    } catch {
-      show('error', 'Error: no pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a hola@pyramidev.com.mx.');
-    } finally {
-      if (submit) submit.disabled = false;
+      // Enter inside a field must not post the no-JS fallback.
+      form.addEventListener('submit', (ev) => ev.preventDefault());
+      form.querySelector('[data-copy]')?.addEventListener('click', () =>
+        copySummary(lastText, fallbackText, form.querySelector<HTMLElement>('[data-copy-status]')),
+      );
+    } catch (e) {
+      console.error(e);
     }
-  });
+  }
 </script>

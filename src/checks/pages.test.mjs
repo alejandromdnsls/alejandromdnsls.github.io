@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONTACT, HOURS, NEXT_STEPS, RESPONSE_TIME, DEMO_URLS, SAME_AS, SITE_SCORES, PAGESPEED_TARGET, sameAsProfiles } from '../data/site.ts';
+import { CONTACT, FORM_ENDPOINT, HOURS, NEXT_STEPS, RESPONSE_TIME, DEMO_URLS, SAME_AS, SITE_SCORES, PAGESPEED_TARGET, sameAsProfiles } from '../data/site.ts';
 import { PRIVACY_NOTICE } from '../data/legal.ts';
 import { INTENT_PAGES } from '../data/intentPages.ts';
 import { PROJECT_TYPES } from '../data/services.ts';
@@ -155,11 +155,11 @@ describe('brief (/brief/)', () => {
     assert.ok(!/presupuesto/i.test(t), 'mentions a budget');
   });
 
-  test('sends to the site WhatsApp number and e-mail, never a backend', () => {
+  test('posts to the form service (also without JavaScript) and opens the site WhatsApp number', () => {
+    assert.match(form, new RegExp(`action="${FORM_ENDPOINT.replace(/[./]/g, '\\$&')}"`), 'no-JS posts to the form service');
+    assert.match(form, /method="POST"/);
     assert.match(form, new RegExp(`data-whatsapp="${CONTACT.whatsapp.number}"`));
-    assert.match(form, new RegExp(`data-email="${CONTACT.email.replace('.', '\\.')}"`));
-    assert.match(form, /action="mailto:/, 'no-JS fallback is an e-mail');
-    assert.ok(!/formspree/i.test(form), 'brief posts to a backend');
+    assert.ok(!/mailto:[^"]*\?subject=/.test(form), 'mailto send path left');
   });
 
   test('is adaptive: one group per project type, its own details and goals, a notice for dropped answers', () => {
@@ -179,6 +179,16 @@ describe('brief (/brief/)', () => {
       assert.ok(GROUPS.some((g) => g.value === p.briefGroup), `${p.slug}: unknown group ${p.briefGroup}`);
       assert.ok(byPath(`/${p.slug}/`).includes(`href="/brief/?grupo=${p.briefGroup}"`), `${p.slug}: brief link`);
     }
+  });
+
+  test('the send control follows the preferred channel; e-mail confirms or falls back to «Copiar resumen»', () => {
+    assert.match(form, /<a[^>]*data-send-wa[^>]*>Enviar por WhatsApp</, 'WhatsApp link');
+    assert.match(form, /<button[^>]*data-send-mail[^>]*>Enviar por correo</, 'e-mail button');
+    assert.match(form, /data-done-for="whatsapp"/);
+    assert.match(text(form), /Recibimos tu información; te respondemos en 1 día hábil por correo/);
+    assert.match(form, /data-done-for="correo-error"[\s\S]*?data-done-summary[\s\S]*?>Copiar resumen</, 'copy fallback');
+    assert.match(text(form), /Formspree/, 'simplified notice names the form service');
+    assert.ok(!/este sitio no lo guarda/.test(text(form)), 'outdated notice sentence');
   });
 
   test('has an error summary and inline error slots', () => {

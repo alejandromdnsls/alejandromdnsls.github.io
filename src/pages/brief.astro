@@ -18,15 +18,14 @@ import Textarea from '../components/form/Textarea.astro';
 import Checkbox from '../components/form/Checkbox.astro';
 import Choices from '../components/form/Choices.astro';
 import ErrorSummary from '../components/form/ErrorSummary.astro';
-import { CONTACT, NEXT_STEPS, WHATSAPP_URL } from '../data/site';
+import { CONTACT, FORM_ENDPOINT, NEXT_STEPS, RESPONSE_TIME, WHATSAPP_URL } from '../data/site';
 import { COMPANY, PRIVACY_NOTICE } from '../data/legal';
 import { breadcrumbJsonLd, type Crumb } from '../lib/breadcrumbs';
 import BriefFieldInput from '../components/form/BriefFieldInput.astro';
-import { BRIEF_FORM_ID, BRIEF_SUBJECT, CHANNEL_OPTIONS, GROUPS, STEP_NAMES, TIMINGS, goalField } from '../data/brief';
+import { BRIEF_FORM_ID, CHANNEL_OPTIONS, GROUPS, STEP_NAMES, TIMINGS, goalField } from '../data/brief';
 
 const crumbs: Crumb[] = [{ name: 'Cuéntanos tu proyecto', path: '/brief/' }];
 const total = STEP_NAMES.length;
-const mailAction = `mailto:${CONTACT.email}?subject=${encodeURIComponent(BRIEF_SUBJECT)}`;
 const link = 'text-link-base underline underline-offset-4 hover:text-link-hover';
 const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
 ---
@@ -68,12 +67,10 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
         <form
           id="brief-form"
           class="brief space-y-8"
-          action={mailAction}
-          method="post"
-          enctype="text/plain"
+          action={FORM_ENDPOINT}
+          method="POST"
           novalidate
           data-whatsapp={CONTACT.whatsapp.number}
-          data-email={CONTACT.email}
         >
           <div class="brief-js" data-progress>
             <p class="text-sm text-fg-muted">
@@ -179,7 +176,7 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
 
             {/* Simplified privacy notice (templates/legal/sitios/aviso-privacidad-simplificado.html); it must match the integral notice and the fields above. */}
             <p class="text-sm font-light text-fg-muted">
-              {COMPANY.legalName}, con domicilio en {COMPANY.address}, es responsable de los datos personales que usted proporcione en este formulario: nombre, empresa, correo electrónico, teléfono y lo que nos cuente de su proyecto. Los usaremos para responder a su solicitud y darle seguimiento por el medio que eligió. El mensaje se envía desde su WhatsApp o su correo; este sitio no lo guarda. Puede limitar el uso de sus datos o ejercer sus derechos escribiendo a <a href={`mailto:${CONTACT.email}`} class={link}>{CONTACT.email}</a>. Consulte el <a href="/aviso-de-privacidad" class={link}>aviso de privacidad integral</a>.
+              {COMPANY.legalName}, con domicilio en {COMPANY.address}, es responsable de los datos personales que usted proporcione en este formulario: nombre, empresa, correo electrónico, teléfono y lo que nos cuente de su proyecto. Los usaremos para responder a su solicitud y darle seguimiento por el medio que eligió. Lo que escribe se envía a nuestro proveedor de formularios (Formspree), que nos lo reenvía por correo; si elige WhatsApp o llamada, además se abre su WhatsApp con el mensaje. Puede limitar el uso de sus datos o ejercer sus derechos escribiendo a <a href={`mailto:${CONTACT.email}`} class={link}>{CONTACT.email}</a>. Consulte el <a href="/aviso-de-privacidad" class={link}>aviso de privacidad integral</a>.
             </p>
 
             <Checkbox id="consentimiento" name="consentimiento_privacidad" value="si" required data-msg-required="Acepta el aviso de privacidad para poder enviar tu brief.">
@@ -191,12 +188,16 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener"
-                data-send="whatsapp"
+                data-send-wa
                 class="brief-js inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover"
-              >
-                Enviar por WhatsApp
-              </a>
-              <div class="brief-nojs"><Button type="submit">Enviar por correo</Button></div>
+              >Enviar por WhatsApp</a>
+              <button
+                type="button"
+                data-send-mail
+                hidden
+                class="brief-js inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover disabled:opacity-50"
+              >Enviar por correo</button>
+              <div class="brief-nojs"><Button type="submit">Enviar</Button></div>
             </div>
           </section>
 
@@ -206,11 +207,23 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
           </div>
 
           <section class="space-y-5 rounded-lg border border-line-strong bg-panel p-6" data-done hidden aria-labelledby="brief-listo" tabindex="-1">
-            <h2 id="brief-listo" class="text-[1.375rem] leading-[1.3]">Listo: tu mensaje está en WhatsApp</h2>
-            <p class="text-fg-muted">Solo falta que lo envíes desde WhatsApp. Te respondemos por el medio que elegiste. Si WhatsApp no se abrió, usa el botón de abajo, o envíalo por correo.</p>
-            <div class="flex flex-wrap gap-3">
+            <div class="space-y-5" data-done-for="whatsapp">
+              <h2 id="brief-listo" class="text-[1.375rem] leading-[1.3]">Listo: tu mensaje está en WhatsApp</h2>
+              <p class="text-fg-muted">También guardamos tu información. Solo falta que envíes el mensaje desde WhatsApp; si no se abrió, usa el botón de abajo.</p>
               <a href={WHATSAPP_URL} target="_blank" rel="noopener" data-done-whatsapp class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover">Abrir WhatsApp de nuevo</a>
-              <a href={mailAction} data-done-email class="inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong px-5 py-3 text-sm font-medium text-fg transition-colors duration-200 hover:border-brand hover:text-link-base">Enviar por correo</a>
+            </div>
+            <div class="space-y-5" data-done-for="correo-ok" hidden>
+              <h2 class="text-[1.375rem] leading-[1.3]">Recibimos tu información; te respondemos en {RESPONSE_TIME} por correo</h2>
+              <p class="text-fg-muted">Te escribiremos al correo que nos dejaste.</p>
+            </div>
+            <div class="space-y-5" data-done-for="correo-error" hidden>
+              <h2 class="text-[1.375rem] leading-[1.3]">No pudimos enviar tu información</h2>
+              <p class="text-fg-muted">Copia el resumen y envíalo desde tu correo a <a href={`mailto:${CONTACT.email}`} class={link}>{CONTACT.email}</a>, o vuelve a intentarlo en unos minutos.</p>
+              <p class="whitespace-pre-line break-words rounded-md border border-line bg-canvas p-4 text-sm text-fg" data-done-summary></p>
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" data-copy class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover">Copiar resumen</button>
+                <span role="status" aria-live="polite" class="text-sm text-fg-muted" data-copy-status></span>
+              </div>
             </div>
             <p><button type="button" class={`${link} min-h-11 text-sm`} data-edit>Editar mi brief</button></p>
           </section>
@@ -233,7 +246,8 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
 </style>
 
 <script>
-  import { GROUPS, composeBrief, mailtoHref, sanitize, whatsappHref, STEP_NAMES, type BriefValues } from '../data/brief';
+  import { BRIEF_SUBJECT, GROUPS, briefSend, leadFields, sanitize, STEP_NAMES, type BriefValues } from '../data/brief';
+  import { copySummary, wireSendByChannel, type SendResult } from '../scripts/send-by-channel';
   import { clearOnFix, showSummary, validate } from '../scripts/form-validation';
   import { wireContactChannel } from '../scripts/contact-channel';
 
@@ -249,13 +263,12 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
     const summary = form.querySelector<HTMLElement>('[data-error-summary]');
     const back = form.querySelector<HTMLButtonElement>('.brief-back');
     const next = form.querySelector<HTMLButtonElement>('.brief-next');
-    const sendWa = form.querySelector<HTMLAnchorElement>('[data-send="whatsapp"]');
+    const doneSummary = form.querySelector<HTMLElement>('[data-done-summary]');
+    let lastText = '';
     const done = form.querySelector<HTMLElement>('[data-done]');
     const doneWa = form.querySelector<HTMLAnchorElement>('[data-done-whatsapp]');
-    const doneMail = form.querySelector<HTMLAnchorElement>('[data-done-email]');
     const preview = form.querySelector<HTMLElement>('[data-preview]');
     const number = form.dataset.whatsapp ?? '';
-    const email = form.dataset.email ?? '';
     let current = 0;
     const contact = wireContactChannel(form, 'telefono', 'correo');
     const contactStep = form.querySelector('#telefono')?.closest('.brief-step');
@@ -272,14 +285,10 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
       return out;
     };
 
-    // The send links always carry the current answers, so the click is a plain link navigation.
     const refresh = () => {
-      const text = composeBrief(values());
-      if (preview) preview.textContent = text;
-      const wa = whatsappHref(number, text);
-      if (sendWa) sendWa.href = wa;
-      if (doneWa) doneWa.href = wa;
-      if (doneMail) doneMail.href = mailtoHref(email, text);
+      const v = values();
+      if (preview) preview.textContent = briefSend(v, number).text;
+      if (doneWa) doneWa.href = briefSend(v, number).href || doneWa.href;
     };
 
     const notice = form.querySelector<HTMLElement>('[data-dropped-notice]');
@@ -375,30 +384,46 @@ const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
       if (current < steps.length - 1 && stepValid(current)) show(current + 1);
     });
 
-    sendWa?.addEventListener('click', (ev) => {
+    // Whole brief valid? Otherwise go to the first step with errors.
+    const checkAll = () => {
+      applyBranches();
       for (let i = 0; i < steps.length; i++) {
-        applyBranches();
         const errors = checkStep(steps[i]);
         if (errors.length) {
-          ev.preventDefault();
           show(i, false);
           checkStep(steps[i]);
           showSummary(summary, errors);
-          return;
+          return false;
         }
       }
-      refresh();
-      const bot = (form.querySelector<HTMLInputElement>('#_gotcha')?.value ?? '') !== '';
-      if (bot) ev.preventDefault();
-      // Let the link open WhatsApp (app on phones, WhatsApp Web on desktop), then confirm.
-      setTimeout(() => {
-        form.classList.add('is-done');
-        if (done) {
-          done.hidden = false;
-          done.focus();
-        }
-      }, 0);
+      return true;
+    };
+
+    const finish = (result: SendResult, text: string) => {
+      lastText = text;
+      if (doneSummary) doneSummary.textContent = text;
+      form.classList.add('is-done');
+      form.querySelectorAll<HTMLElement>('[data-done-for]').forEach((el) => (el.hidden = el.dataset.doneFor !== result));
+      if (done) {
+        done.hidden = false;
+        done.focus();
+      }
+    };
+
+    // WhatsApp or Llamada → lead to the form service, then WhatsApp; Correo → form service only.
+    wireSendByChannel({
+      form,
+      endpoint: form.action,
+      check: checkAll,
+      target: () => briefSend(values(), number),
+      fields: (t) => leadFields(values(), t.text, BRIEF_SUBJECT),
+      onDone: (result, t) => finish(result, t.text),
     });
+
+    // Fallback when the form service fails: copy the summary to paste it in any e-mail.
+    form.querySelector('[data-copy]')?.addEventListener('click', () =>
+      copySummary(lastText, doneSummary, form.querySelector<HTMLElement>('[data-copy-status]')),
+    );
 
     form.querySelector('[data-edit]')?.addEventListener('click', () => {
       form.classList.remove('is-done');
