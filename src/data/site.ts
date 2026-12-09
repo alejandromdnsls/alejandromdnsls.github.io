@@ -40,7 +40,7 @@ export const NEXT_STEPS = [
   'Te proponemos un plan de trabajo con alcance y tiempos.',
 ] as const;
 
-const WHATSAPP_MESSAGE = 'Hola, vengo del sitio de Pyramidev y me gustaría platicar sobre un proyecto.';
+const WHATSAPP_MESSAGE = 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre un proyecto.';
 export const WHATSAPP_URL = `https://wa.me/${CONTACT.whatsapp.number}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
 /** WhatsApp link with a page-specific prefilled message. */

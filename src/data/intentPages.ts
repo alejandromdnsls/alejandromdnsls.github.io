@@ -76,7 +76,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Desarrollo de software a la medida · CDMX',
     h1: 'Desarrollo de software a la medida para tu operación',
     lead: 'Construimos el sistema que tu empresa necesita cuando lo que hay en el mercado no alcanza: partimos de tu proceso real, entregamos por etapas y te dejamos el código.',
-    whatsappMessage: 'Hola, vengo de la página de software a la medida de Pyramidev y me gustaría platicar sobre un proyecto.',
+    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre un proyecto de software a la medida.',
     problem: {
       title: 'Cuándo tiene sentido un software a la medida',
       paragraphs: [
@@ -140,7 +140,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Aplicaciones web y móviles',
     h1: 'Desarrollo de aplicaciones web y móviles para empresas',
     lead: 'Diseñamos apps y sistemas web para quienes operan tu negocio todos los días y para tus clientes: cada quien ve lo que necesita, sobre la misma información.',
-    whatsappMessage: 'Hola, vengo de la página de aplicaciones web y móviles de Pyramidev y me gustaría platicar sobre un proyecto.',
+    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre una aplicación web o móvil.',
     problem: {
       title: 'Una app sola no resuelve la operación',
       paragraphs: [
@@ -207,7 +207,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'ERP a la medida',
     h1: 'ERP a la medida para empresas que ya no caben en una hoja de cálculo',
     lead: 'Juntamos cotizaciones, inventario, compras y cobranza en un solo sistema construido sobre tu proceso, por módulos y al ritmo de tu operación.',
-    whatsappMessage: 'Hola, vengo de la página de ERP a la medida de Pyramidev y me gustaría platicar sobre mi operación.',
+    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre un ERP a la medida para mi operación.',
     problem: {
       title: 'Señales de que necesitas un ERP',
       paragraphs: [
@@ -271,7 +271,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Facturación electrónica CFDI',
     h1: 'Integración de facturación electrónica CFDI con tu sistema',
     lead: 'Conectamos tu sistema con un proveedor autorizado de certificación (PAC) para que cada cobro quede registrado, conciliado y, cuando aplica, facturado sin capturarlo otra vez.',
-    whatsappMessage: 'Hola, vengo de la página de facturación electrónica CFDI de Pyramidev y me gustaría integrar la facturación con mi sistema.',
+    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero integrar la facturación electrónica CFDI con mi sistema.',
     problem: {
       title: 'Facturar por fuera cuesta tiempo y errores',
       paragraphs: [
@@ -341,7 +341,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Equipo de impresión y etiquetas',
     h1: 'Impresoras térmicas y etiquetas con QR, instaladas y listas para usar',
     lead: 'Suministramos el equipo de impresión que tu operación necesita y lo dejamos funcionando: impresoras para tickets y etiquetas, y etiquetas con el QR de cada sucursal o caja.',
-    whatsappMessage: 'Hola, vengo de la página de impresoras y etiquetas de Pyramidev y me gustaría cotizar equipo.',
+    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero cotizar impresoras y etiquetas.',
     problem: {
       title: 'Comprar el equipo es la parte fácil',
       paragraphs: [
