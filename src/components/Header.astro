@@ -1,4 +1,8 @@
 ---
+import { Image } from 'astro:assets';
+// Same files as public/logo-*.png, served as resized WebP (no visual change; lighter first load).
+import logoLight from '../../public/logo-light.png';
+import logoDark from '../../public/logo-dark.png';
 import ThemeToggle from './ThemeToggle.astro';
 import Button from './Button.astro';
 import { schedulerLink } from '../data/site';
@@ -34,8 +38,8 @@ const isHome = path === '/';
   <div class="nav-shell mx-auto w-full max-w-6xl">
     <div class="flex h-16 items-center justify-between gap-3 pl-4 pr-2 sm:pl-5 lg:h-[4.25rem]">
       <a href="/" class="inline-flex shrink-0 items-center" aria-label="Pyramidev, inicio">
-        <img src="/logo-light.png" alt="Pyramidev" width="600" height="71" class="logo-on-light h-6 w-auto lg:h-7" />
-        <img src="/logo-dark.png" alt="" width="600" height="71" class="logo-on-dark h-6 w-auto lg:h-7" aria-hidden="true" />
+        <Image src={logoLight} alt="Pyramidev" width={237} densities={[1, 2]} loading="eager" class="logo-on-light h-6 w-auto lg:h-7" />
+        <Image src={logoDark} alt="" width={237} densities={[1, 2]} loading="eager" class="logo-on-dark h-6 w-auto lg:h-7" aria-hidden="true" />
       </a>
 
       <nav aria-label="Principal" class="hidden lg:block">

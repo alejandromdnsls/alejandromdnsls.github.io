@@ -6,18 +6,40 @@ export const SITE_URL = 'https://www.pyramidev.com.mx';
 
 export const CONTACT = {
   email: 'hola@pyramidev.com.mx',
-  phone: { display: '+52 55 4535 1951', tel: '+525545351951' },
+  phone: { display: '+52 55 2190 2339', tel: '+525521902339' },
   // Public WhatsApp number (digits only, country code first).
-  whatsapp: { display: '+52 55 4535 1951', number: '525545351951' },
+  whatsapp: { display: '+52 55 2190 2339', number: '525521902339' },
   location: 'CDMX, México',
 } as const;
+
+/** Office hours (owner, 2026-12-08), shown on /contacto and in the Organization JSON-LD. */
+export const HOURS = {
+  text: 'Lunes a viernes, de 9:00 a 18:00 (hora del centro de México)',
+  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  opens: '09:00',
+  closes: '18:00',
+} as const;
+
+/** How long we take to answer a message (owner, 2026-12-08). */
+export const RESPONSE_TIME = '1 día hábil';
+
+/** «Qué pasa después de escribirnos», on /contacto and /brief/. */
+export const NEXT_STEPS = [
+  `Leemos tu mensaje y te respondemos en ${RESPONSE_TIME} por el medio que elegiste.`,
+  'Agendamos una llamada con quienes operan el proceso hoy.',
+  'Te proponemos un plan de trabajo con alcance y tiempos.',
+] as const;
 
 const WHATSAPP_MESSAGE = 'Hola, vengo del sitio de Pyramidev y me gustaría platicar sobre un proyecto.';
 export const WHATSAPP_URL = `https://wa.me/${CONTACT.whatsapp.number}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
+/** WhatsApp link with a page-specific prefilled message. */
+export const whatsappLink = (message: string): string =>
+  `https://wa.me/${CONTACT.whatsapp.number}?text=${encodeURIComponent(message)}`;
+
 /**
- * TODO(config): paste the booking link (Cal.com, Calendly, etc.).
- * Empty = every "Agenda una llamada" button goes to /contacto.
+ * TODO(config): paste the booking link (Google Calendar appointment page, Cal.com, ...).
+ * Empty = every "Agenda una llamada" button goes to /contacto; WhatsApp stays the first action.
  */
 export const SCHEDULER_URL = '';
 
@@ -39,3 +61,52 @@ export const ANALYTICS = {
 
 /** True when a non-essential tool is configured: the consent banner and «Configurar cookies» render only then. */
 export const HAS_NON_ESSENTIAL: boolean = Boolean(ANALYTICS.cloudflareToken);
+
+/**
+ * TODO(config): public demo environments of the products, with fictitious data. Empty = the
+ * «Pruébalo» button of that case study is not rendered.
+ */
+export const DEMO_URLS: Record<string, string> = {
+  ticketax: '',
+  livilinq: '',
+};
+
+/** Demo URL of a case study, or null when none is configured. */
+export const demoUrlFor = (caseId: string): string | null => DEMO_URLS[caseId]?.trim() || null;
+
+/**
+ * TODO(config): official public profiles of Pyramidev, used as `sameAs` of the Organization
+ * JSON-LD. Empty entries are skipped. Only company profiles; never a personal profile.
+ */
+export const SAME_AS: { network: string; url: string }[] = [
+  { network: 'LinkedIn', url: '' },
+  { network: 'Facebook', url: '' },
+  { network: 'YouTube', url: '' },
+  { network: 'Google Business Profile', url: '' },
+];
+
+/** Non-empty, trimmed profile URLs. */
+export const sameAsProfiles = (urls: string[]): string[] => urls.map((u) => u.trim()).filter(Boolean);
+
+/**
+ * TODO(config): IndexNow key. Empty = no key file is published. When set, the build publishes
+ * /<key>.txt containing the key (src/pages/[indexnow].txt.ts). See docs/visibilidad-ia.md.
+ */
+export const INDEXNOW_KEY = '';
+
+/** URL measured by the «Este sitio es la prueba» PageSpeed link. */
+export const PAGESPEED_TARGET = 'https://pyramidev.com.mx/';
+
+/**
+ * Lighthouse scores shown in «Este sitio es la prueba» (mobile, 0–100). Real measurements only:
+ * re-measure with PageSpeed Insights on the live domain after each publish and update the values
+ * and the date.
+ */
+export const SITE_SCORES = {
+  performance: 100,
+  accessibility: 100,
+  bestPractices: 100,
+  seo: 100,
+  measuredOn: '8 de diciembre de 2026',
+  source: 'Lighthouse móvil sobre la versión actual del sitio, antes de publicarla',
+} as const;

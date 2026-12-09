@@ -2,7 +2,10 @@
 import '../styles/global.css';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import ConsentBanner from '../components/legal/ConsentBanner.astro';
-import { CONTACT, SITE_URL } from '../data/site';
+// Same files the @fontsource CSS references (Vite dedupes them): preloaded so text paints in the brand font sooner.
+import font300 from '@fontsource/inter-tight/files/inter-tight-latin-300-normal.woff2?url';
+import font400 from '@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2?url';
+import { CONTACT, HOURS, SAME_AS, SITE_URL, sameAsProfiles } from '../data/site';
 
 interface Props {
   title?: string;
@@ -16,13 +19,16 @@ const SITE_NAME = 'Pyramidev';
 const {
   title = 'Pyramidev | Software para operaciones críticas',
   description = 'Desarrollamos software para operaciones críticas: estacionamientos, pagos, control de acceso y sistemas de operación de punta a punta. CDMX.',
-  ogImage = '/og-image.png',
+  ogImage,
   structuredData = [],
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const ogImageURL = new URL(ogImage, Astro.site);
+// Per-page social image, generated after the build by scripts/og-images.mjs from og:title.
+const ogSlug = Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'inicio';
+const ogImageURL = new URL(ogImage ?? `/og/${ogSlug}.png`, Astro.site);
 
+const sameAs = sameAsProfiles(SAME_AS.map((p) => p.url));
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -33,6 +39,20 @@ const jsonLd = {
   taxID: 'PTE260206DH3',
   email: CONTACT.email,
   telephone: CONTACT.phone.display,
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: CONTACT.phone.display,
+    email: CONTACT.email,
+    availableLanguage: 'es',
+    areaServed: 'MX',
+    hoursAvailable: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [...HOURS.days],
+      opens: HOURS.opens,
+      closes: HOURS.closes,
+    },
+  },
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Juan Cousin 136, Col. Sacramento',
@@ -41,6 +61,7 @@ const jsonLd = {
     postalCode: '01420',
     addressCountry: 'MX',
   },
+  ...(sameAs.length ? { sameAs } : {}),
 };
 ---
 
@@ -65,14 +86,19 @@ const jsonLd = {
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Logotipo de Pyramidev" />
+    <meta property="og:image:alt" content={`${title.replace(/\s*\|\s*Pyramidev$/, '')}, Pyramidev`} />
+    <meta name="twitter:image:alt" content={`${title.replace(/\s*\|\s*Pyramidev$/, '')}, Pyramidev`} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
 
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href={font300} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e0033" media="(prefers-color-scheme: dark)" />
@@ -124,5 +150,8 @@ const jsonLd = {
     <slot name="footer" />
     <WhatsAppButton />
     <ConsentBanner part="body" />
+    <script>
+      import '../scripts/effects';
+    </script>
   </body>
 </html>

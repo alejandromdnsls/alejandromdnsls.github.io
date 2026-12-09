@@ -110,7 +110,7 @@ describe('default build (no analytics token)', () => {
     for (const f of pages) {
       const foot = footerOf(readFileSync(f, 'utf8'));
       const t = text(foot);
-      for (const s of ['Pyramidev Technologies, S.A. de C.V.', 'PTE260206DH3', 'Juan Cousin 136', 'C.P. 01420', 'hola@pyramidev.com.mx', '+52 55 4535 1951']) {
+      for (const s of ['Pyramidev Technologies, S.A. de C.V.', 'PTE260206DH3', 'Juan Cousin 136', 'C.P. 01420', 'hola@pyramidev.com.mx', '+52 55 2190 2339']) {
         assert.ok(t.includes(s), `${s} missing in the footer of ${relative(webRoot, f)}`);
       }
       for (const href of ['/aviso-de-privacidad', '/politica-de-cookies', '/terminos']) {

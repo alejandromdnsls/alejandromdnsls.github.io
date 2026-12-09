@@ -6,8 +6,9 @@ interface Props {
   tone?: 'default' | 'surface' | 'dark' | 'brand';
   size?: 'sm' | 'md' | 'lg' | 'xl';
   class?: string;
+  [key: `data-${string}`]: string | boolean | undefined;
 }
-const { id, tone = 'default', size = 'xl', class: className = '' } = Astro.props;
+const { id, tone = 'default', size = 'xl', class: className = '', ...rest } = Astro.props;
 const tones = {
   default: 'bg-canvas text-fg',
   surface: 'bg-panel text-fg',
@@ -16,6 +17,6 @@ const tones = {
 } as const;
 ---
 
-<section id={id} data-reveal class:list={['relative overflow-hidden py-20 lg:py-28', tones[tone], className]}>
+<section id={id} data-reveal {...rest} class:list={['relative overflow-hidden py-20 lg:py-28', tones[tone], className]}>
   <Container size={size}><slot /></Container>
 </section>

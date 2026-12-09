@@ -1,0 +1,51 @@
+---
+import { HERO_COPY } from '../../data/hero.mjs';
+
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<!-- WCAG 2.2.2: loops longer than 5 s get a visible pause. A checkbox, so it works without JavaScript;
+     shown only when motion is allowed (under reduced motion nothing moves). -->
+<label class:list={['hv-pause', className]} data-hv-pause>
+  <input type="checkbox" class="hv-pause-input" />
+  <span class="hv-pause-icon" aria-hidden="true"></span>
+  <span>{HERO_COPY.pause}</span>
+</label>
+
+<style is:global>
+  .hv-pause-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .hv-pause { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hv-pause {
+      position: relative;
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.875rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: border-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
+    }
+    .hv-pause:hover { border-color: var(--color-link); color: var(--color-text); }
+    .hv-pause:has(.hv-pause-input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+    /* Pauses every loop of the band that holds the control. */
+    .hv:has(.hv-pause-input:checked) :is(*, *::before, *::after) { animation-play-state: paused !important; }
+  }
+  /* Pause glyph: two bars; a triangle once paused. */
+  .hv-pause-icon { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
+  .hv-pause:has(.hv-pause-input:checked) .hv-pause-icon {
+    border-inline-end: 0;
+    border-inline-start-width: 10px;
+    border-block: 6px solid transparent;
+    border-inline-start-color: currentColor;
+    height: 0;
+  }
+</style>

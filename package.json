@@ -8,10 +8,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/og-images.mjs",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "astro build && node --test 'src/**/*.test.mjs'",
+    "test": "astro build && node scripts/og-images.mjs && node --test 'src/**/*.test.mjs'",
+    "icons": "node scripts/icons.mjs",
     "astro": "astro"
   },
   "dependencies": {
@@ -24,7 +25,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "simple-icons": "^16.33.0",
+    "opentype.js": "2.0.0",
+    "sharp": "0.35.5",
+    "simple-icons": "16.33.0",
     "typescript": "^6.0.3"
   },
   "overrides": {

@@ -1,0 +1,51 @@
+---
+/** Renders one adaptive brief question (src/data/brief.ts) with our own form components. */
+import Choices from './Choices.astro';
+import Input from './Input.astro';
+import Textarea from './Textarea.astro';
+import type { BriefField } from '../../data/brief';
+
+interface Props {
+  field: BriefField;
+}
+const { field: f } = Astro.props;
+const required = !!f.required;
+---
+
+<div
+  class="space-y-6"
+  data-show-field={f.showIf?.field}
+  data-show-value={f.showIf?.value}
+>
+  {(f.kind === 'radio' || f.kind === 'checkbox') && (
+    <Choices
+      name={f.name}
+      legend={f.label}
+      type={f.kind}
+      variant={f.variant ?? 'cards'}
+      columns={f.kind === 'checkbox' ? 2 : 1}
+      options={f.options ?? []}
+      required={required}
+      msgRequired={f.msgRequired}
+      hint={f.hint}
+    />
+  )}
+  {(f.kind === 'text' || f.kind === 'url') && (
+    <Input
+      id={f.name}
+      name={f.name}
+      type={f.kind === 'url' ? 'url' : 'text'}
+      label={f.label}
+      hint={f.hint}
+      required={required}
+      optional={!required}
+      inputmode={f.kind === 'url' ? 'url' : undefined}
+      placeholder={f.kind === 'url' ? 'https://' : undefined}
+      maxlength={200}
+      data-msg-required={f.msgRequired}
+    />
+  )}
+  {f.kind === 'textarea' && (
+    <Textarea id={f.name} name={f.name} label={f.label} hint={f.hint} required={required} optional={!required} rows={4} maxlength={600} data-msg-required={f.msgRequired} />
+  )}
+</div>

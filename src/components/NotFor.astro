@@ -1,0 +1,168 @@
+---
+import Section from './Section.astro';
+import SectionHeader from './SectionHeader.astro';
+
+/**
+ * «Lo que no hacemos» and «Para quién no es», honest limits consistent with
+ * templates/data/terms.json (change_control, infra, ip.custom, acceptance).
+ *
+ * One block with a quiet two-tab switch (2 tabs → switch, never a filled accent): on phones and
+ * tablets one panel at a time to keep the page short; from 1024px both side by side; without
+ * JavaScript both stacked. ARIA tabs with arrow keys, Home and End (automatic activation).
+ */
+interface Props {
+  tone?: 'default' | 'surface';
+}
+const { tone = 'default' } = Astro.props;
+
+const PANELS = [
+  {
+    id: 'no-hacemos',
+    title: 'Lo que no hacemos',
+    icon: 'x',
+    items: [
+      'Venderte un sistema genérico con otro nombre: partimos de tu proceso real.',
+      'Empezar sin un alcance por escrito, ni hacer cambios sin tu aprobación por escrito.',
+      'Incluir dominio, hosting o servicios de terceros en nuestro precio: se contratan a tu nombre y, si prefieres que los contratemos nosotros, te los facturamos al costo.',
+      'Quedarnos con tu código: en desarrollos a la medida es tuyo al liquidar el pago total.',
+    ],
+    note: '',
+  },
+  {
+    id: 'no-es',
+    title: 'Para quién no es',
+    icon: 'ban',
+    items: [
+      'Si necesitas un sistema listo para usar mañana: un desarrollo a la medida se construye y se prueba por etapas.',
+      'Si nadie de tu lado puede revisar los avances: cada etapa se prueba con tu equipo y se acepta por escrito.',
+      'Si esperas que definamos el alcance sin hablar con quienes operan el proceso hoy.',
+    ],
+    note: 'Si te identificas con algo de esto, dínoslo: preferimos decirte desde el inicio si no somos la opción adecuada para ti.',
+  },
+];
+---
+
+<Section tone={tone} size="xl">
+  <SectionHeader eyebrow="Antes de empezar" title="Lo que no hacemos y para quién no es" />
+  <div class="mt-8" data-tabs>
+    <div role="tablist" aria-label="Límites de nuestro trabajo" class="nf-switch" hidden>
+      {PANELS.map((p, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${p.id}`}
+          aria-controls={`panel-${p.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="nf-tab"
+        >
+          {p.title}
+        </button>
+      ))}
+    </div>
+    <div class="nf-panels mt-6 grid gap-6 lg:grid-cols-2">
+      {PANELS.map((p) => (
+        <div id={`panel-${p.id}`} data-tab-panel class="rounded-lg border border-line bg-canvas p-7">
+          <h3 class="nf-title text-[1.5rem] leading-[1.25]">{p.title}</h3>
+          <ul class="nf-list mt-6 space-y-4">
+            {p.items.map((t) => (
+              <li class="flex gap-3 text-fg-muted">
+                <svg class="mt-1 size-5 shrink-0 text-link-base" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  {p.icon === 'x' ? <path stroke-linecap="round" d="M5 5l10 10M15 5 5 15" /> : <><circle cx="10" cy="10" r="7" /><path stroke-linecap="round" d="M5 15 15 5" /></>}
+                </svg>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ul>
+          {p.note && <p class="mt-6 text-sm text-fg-muted">{p.note}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+</Section>
+
+<style>
+  /* Quiet switch: outline track, the selected segment is the canvas with a stronger border and text. */
+  .nf-switch {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+  .nf-switch[hidden] { display: none; }
+  .nf-tab {
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard);
+  }
+  .nf-tab:hover { color: var(--color-text); }
+  .nf-tab[aria-selected='true'] { background: var(--color-bg); border-color: var(--color-border-strong); color: var(--color-text); }
+  .nf-tab:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  /* While tabbed, the tab names the panel: its own title is for screen readers only. */
+  .is-tabbed .nf-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .is-tabbed .nf-list { margin-top: 0; }
+  @media (prefers-reduced-motion: reduce) { .nf-tab { transition: none; } }
+</style>
+
+<script>
+  try {
+    document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+      const list = root.querySelector<HTMLElement>('[role="tablist"]');
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-tab-panel]'));
+      if (!list || tabs.length !== panels.length) return;
+      const wide = matchMedia('(min-width: 1024px)');
+      let current = 0;
+
+      const select = (i: number, focus = false) => {
+        current = (i + tabs.length) % tabs.length;
+        tabs.forEach((t, n) => {
+          t.setAttribute('aria-selected', String(n === current));
+          t.tabIndex = n === current ? 0 : -1;
+        });
+        panels.forEach((p, n) => (p.hidden = !wide.matches && n !== current));
+        if (focus) tabs[current].focus();
+      };
+
+      const apply = () => {
+        const tabbed = !wide.matches;
+        root.classList.toggle('is-tabbed', tabbed);
+        list.hidden = !tabbed;
+        panels.forEach((p, n) => {
+          if (tabbed) {
+            p.setAttribute('role', 'tabpanel');
+            p.setAttribute('aria-labelledby', tabs[n].id);
+            p.tabIndex = 0;
+          } else {
+            p.removeAttribute('role');
+            p.removeAttribute('aria-labelledby');
+            p.removeAttribute('tabindex');
+          }
+        });
+        select(current);
+      };
+
+      tabs.forEach((t, n) => t.addEventListener('click', () => select(n)));
+      list.addEventListener('keydown', (e) => {
+        const keys: Record<string, number> = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: tabs.length - 1 };
+        if (e.key in keys) {
+          e.preventDefault();
+          select(keys[e.key], true);
+        }
+      });
+      wide.addEventListener('change', apply);
+      apply();
+    });
+  } catch (e) {
+    console.error(e);
+  }
+</script>

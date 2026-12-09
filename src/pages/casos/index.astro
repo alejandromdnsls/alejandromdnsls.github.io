@@ -1,4 +1,6 @@
 ---
+import { breadcrumbJsonLd, type Crumb } from '../../lib/breadcrumbs';
+const crumbs: Crumb[] = [{ name: 'Casos de estudio', path: '/casos/' }];
 import { getPublishedCases, sortCases } from '../../lib/cases';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -16,10 +18,12 @@ const cases = sortCases(await getPublishedCases());
 <BaseLayout
   title="Casos de estudio | Pyramidev"
   description="Proyectos de software para estacionamientos, aeropuertos, industria y servicios. Por confidencialidad, los clientes se describen sin nombre."
+  structuredData={[breadcrumbJsonLd(crumbs, Astro.site)]}
 >
   <Header slot="header" overDark />
 
   <PageHeader
+    breadcrumbs={crumbs}
     eyebrow="Casos de estudio"
     title="Lo que hemos construido"
     lead="Por acuerdos de confidencialidad no publicamos el nombre de todos nuestros clientes. Cuando el cliente no es público, describimos el problema y la solución sin identificarlo."

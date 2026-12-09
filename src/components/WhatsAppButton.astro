@@ -3,13 +3,50 @@ import { siWhatsapp } from 'simple-icons';
 import { WHATSAPP_URL } from '../data/site';
 ---
 
-<!-- Floating WhatsApp shortcut. Brand blue, no pulse or glow. Sits below the sticky header (z-40) so the mobile menu always wins. -->
+<!--
+  Floating WhatsApp shortcut. Brand blue, no pulse or glow. Fixed (no layout shift), safe-area aware,
+  below the sticky header (z-40) so the mobile menu always wins. It fades out while the final CTA band
+  ([data-cta-band]) is on screen; the footer reserves bottom space for it.
+-->
 <a
   href={WHATSAPP_URL}
   target="_blank"
   rel="noopener"
   aria-label="Escríbenos por WhatsApp"
-  class="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 inline-flex size-14 items-center justify-center rounded-full bg-brand text-on-brand transition-colors duration-200 hover:bg-brand-hover focus-visible:outline-offset-4 print:hidden"
+  data-float-whatsapp
+  class="float-wa fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 inline-flex size-14 items-center justify-center rounded-full bg-brand text-on-brand hover:bg-brand-hover focus-visible:outline-offset-4 print:hidden"
 >
   <svg class="size-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d={siWhatsapp.path} /></svg>
 </a>
+
+<style>
+  .float-wa {
+    transition: background-color var(--duration-base) var(--ease-standard), opacity var(--duration-base) var(--ease-standard), visibility 0s linear 0s;
+  }
+  .float-wa.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-standard), visibility 0s linear var(--duration-base);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .float-wa, .float-wa.is-hidden { transition: none; }
+  }
+</style>
+
+<script>
+  try {
+    const btn = document.querySelector<HTMLElement>('[data-float-whatsapp]');
+    const targets = document.querySelectorAll('[data-cta-band]');
+    if (btn && targets.length && 'IntersectionObserver' in window) {
+      const onScreen = new Set<Element>();
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target));
+        btn.classList.toggle('is-hidden', onScreen.size > 0);
+      });
+      targets.forEach((t) => io.observe(t));
+    }
+  } catch (e) {
+    console.error(e);
+  }
+</script>

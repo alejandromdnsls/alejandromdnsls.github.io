@@ -1,4 +1,6 @@
 ---
+import { breadcrumbJsonLd, type Crumb } from '../lib/breadcrumbs';
+const crumbs: Crumb[] = [{ name: 'Nosotros', path: '/nosotros/' }];
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -25,11 +27,13 @@ const PILLARS = [
 
 <BaseLayout
   title="Nosotros | Pyramidev"
-  description="Somos un equipo mexicano con más de 10 años desarrollando software para operaciones críticas: aeropuertos en México, gobierno, estacionamientos e industria."
+  description="Somos un equipo mexicano con más de 10 años desarrollando software para operaciones críticas: sector público, estacionamientos e industria."
+  structuredData={[breadcrumbJsonLd(crumbs, Astro.site)]}
 >
   <Header slot="header" overDark />
 
   <PageHeader
+    breadcrumbs={crumbs}
     eyebrow="Nosotros"
     title="Un equipo pequeño que construye sistemas grandes"
     lead="Pyramidev es una empresa mexicana de desarrollo de software con sede en CDMX. Nos especializamos en sistemas donde la operación no puede detenerse."
@@ -39,7 +43,7 @@ const PILLARS = [
     <div class="grid gap-10 lg:grid-cols-12">
       <h2 class="text-headline lg:col-span-4">Quiénes somos</h2>
       <div class="space-y-4 text-lg text-fg-muted lg:col-span-8">
-        <p>Somos un equipo con más de 10 años desarrollando software. Trabajamos con menos de 20 clientes, pero en proyectos grandes: aeropuertos en México y gobierno, principalmente, además de estacionamientos e industria.</p>
+        <p>Somos un equipo con más de 10 años desarrollando software. Trabajamos con menos de 20 clientes, pero en proyectos grandes: sector público, principalmente, además de estacionamientos e industria.</p>
         <p>Nos enfocamos en software para operaciones críticas: estacionamientos, pagos, control de acceso y sistemas de operación de punta a punta. También desarrollamos nuestros propios productos, como Ticketax, una plataforma de autofacturación para estacionamientos, y Livilinq, una plataforma para comunidades residenciales.</p>
       </div>
     </div>

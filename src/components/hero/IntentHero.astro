@@ -1,0 +1,86 @@
+---
+// Compact «fábrica viva» hero for the SEO intent pages: the home's always-dark band with the breadcrumb inside,
+// eyebrow, headline, lead, WhatsApp first, the page's proof chips and its art: the home pipeline with the
+// page's station highlighted (PipelineStrip on phones) or a page vignette in the same isometric style.
+import Button from '../Button.astro';
+import HeroPause from './HeroPause.astro';
+import FabricaScene from './FabricaScene.astro';
+import PipelineStrip from './PipelineStrip.astro';
+import IsoVignette from './IsoVignette.astro';
+import ProofChips from './ProofChips.astro';
+import { schedulerLink } from '../../data/site';
+import type { IntentPage } from '../../data/intentPages';
+
+interface Props {
+  page: IntentPage;
+  whatsappUrl: string;
+  /** The adaptive brief with this page's project type preselected. */
+  briefHref: string;
+}
+const { page, whatsappUrl, briefHref } = Astro.props;
+const v = page.visual;
+---
+
+<header data-nav-dark class="hv hf bg-brand-dark relative overflow-hidden text-white">
+  <div class="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-28 sm:px-6 lg:px-8 lg:pb-16 lg:pt-36">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-8">
+      <div class="lg:col-span-7">
+        <nav aria-label="Ruta de navegación" class="text-sm">
+          <ol class="hf-crumbs">
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/servicios">Servicios</a></li>
+            <li><span aria-current="page">{page.breadcrumb}</span></li>
+          </ol>
+        </nav>
+        <p class="mt-6 text-xs font-medium uppercase tracking-[0.08em] text-[var(--pv-sky)]">{page.eyebrow}</p>
+        <h1 class="hf-title-page mt-4">{page.h1}</h1>
+        <p class="mt-5 max-w-xl text-lg text-[var(--pv-lilac)]">{page.lead}</p>
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Button href={whatsappUrl} target="_blank" rel="noopener" class="w-full px-7 py-4 text-base sm:w-auto">Escríbenos por WhatsApp</Button>
+          <Button {...schedulerLink} variant="secondary-dark" class="w-full px-7 py-4 text-base sm:w-auto">Agenda una llamada</Button>
+        </div>
+        <p class="mt-4 text-sm text-[var(--pv-lilac)]">¿Prefieres escribirlo con calma? <a href={briefHref} class="text-[var(--pv-sky)] underline underline-offset-4 hover:text-white">Cuéntanos tu proyecto en cinco pasos</a>.</p>
+        {v.kind === 'pipeline' && (
+          <>
+            <PipelineStrip class="md:hidden" highlight={v.station} />
+            <div class="mt-3 flex justify-end md:hidden"><HeroPause /></div>
+          </>
+        )}
+        <ProofChips items={page.chips} />
+      </div>
+
+      <!-- Top-aligned, like the home: the web font reflowing the headline must not move the art (CLS). -->
+      <div class:list={['lg:col-span-5 lg:self-start lg:pt-10', v.kind === 'pipeline' && 'hidden md:block']}>
+        {v.kind === 'pipeline' ? (
+          <FabricaScene class="hf-art hidden md:block h-auto w-full lg:w-[calc(100%+6rem)] lg:max-w-none" cards={false} highlight={v.station} />
+        ) : (
+          <IsoVignette kind={v.kind} label={v.label} class="hf-art mx-auto block h-auto w-full max-w-sm md:max-w-md lg:max-w-none" />
+        )}
+        <div class="mt-2 flex justify-end"><HeroPause /></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style is:global>
+  /* Always-dark band: the dark semantic tokens (same as the home hero), so shared controls read on ink. */
+  .hf {
+    --color-text: var(--pv-white);
+    --color-text-muted: var(--pv-lilac);
+    --color-border: var(--pv-lilac-strong);
+    --color-link: var(--pv-blue-tint);
+    --color-focus-ring: var(--pv-sky);
+  }
+  .hf-title-page {
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .hf-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; color: var(--pv-lilac); }
+  .hf-crumbs li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .hf-crumbs li + li::before { content: '/'; color: var(--pv-lilac-strong); }
+  .hf-crumbs a { display: inline-flex; min-height: 44px; align-items: center; color: var(--pv-sky); text-decoration: underline; text-underline-offset: 4px; }
+  .hf-crumbs a:hover { color: var(--pv-white); }
+  .hf-crumbs [aria-current] { color: var(--pv-white); }
+</style>

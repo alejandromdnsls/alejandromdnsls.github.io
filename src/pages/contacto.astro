@@ -7,36 +7,55 @@ import PageHeader from '../components/PageHeader.astro';
 import Button from '../components/Button.astro';
 import Input from '../components/form/Input.astro';
 import Textarea from '../components/form/Textarea.astro';
-import Select from '../components/form/Select.astro';
+import Choices from '../components/form/Choices.astro';
+import ErrorSummary from '../components/form/ErrorSummary.astro';
+import { breadcrumbJsonLd, type Crumb } from '../lib/breadcrumbs';
+import { CHANNEL_OPTIONS } from '../data/brief';
 import Checkbox from '../components/form/Checkbox.astro';
 import { PROJECT_TYPES } from '../data/services';
-import { CONTACT, WHATSAPP_URL } from '../data/site';
+import { CONTACT, HOURS, NEXT_STEPS, WHATSAPP_URL } from '../data/site';
 import { COMPANY, CONTACT_FORM_ID, PRIVACY_NOTICE } from '../data/legal';
 
+// E-mail path (secondary): Formspree forwards the form to hola@. The primary path opens WhatsApp.
 const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
+const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
 ---
 
 <BaseLayout
   title="Contacto | Pyramidev"
-  description="Cuéntanos qué necesitas resolver. Escríbenos a hola@pyramidev.com.mx, por WhatsApp, llámanos al +52 55 4535 1951 o usa el formulario."
+  description="Cuéntanos qué necesitas resolver. Escríbenos a hola@pyramidev.com.mx, por WhatsApp, llámanos al +52 55 2190 2339 o usa el formulario."
+  structuredData={[breadcrumbJsonLd(crumbs, Astro.site)]}
 >
   <Header slot="header" overDark />
 
   <PageHeader
+    breadcrumbs={crumbs}
     eyebrow="Contacto"
     title="Cuéntanos qué necesitas resolver"
-    lead="Escríbenos con el mayor detalle que puedas. Te respondemos por correo para agendar una llamada."
+    lead="Escríbenos con el mayor detalle que puedas. El formulario arma tu mensaje y lo envías por WhatsApp; si prefieres, también por correo."
   />
 
   <Section size="lg">
     <div class="grid gap-12 lg:grid-cols-12">
       <div class="lg:col-span-7">
-        <form id="contact-form" action={FORM_ENDPOINT} method="POST" novalidate class="space-y-6">
-          <Input id="nombre" name="nombre" label="Nombre" required autocomplete="name" />
+        <p class="mb-8 rounded-lg border border-line bg-panel p-5 text-fg-muted">
+          ¿Proyecto nuevo? El <a href="/brief/" class="text-link-base underline underline-offset-4 hover:text-link-hover">brief por pasos</a> nos ayuda a entenderlo más rápido.
+        </p>
+        <form id="contact-form" action={FORM_ENDPOINT} method="POST" novalidate class="space-y-6" data-whatsapp={CONTACT.whatsapp.number}>
+          <ErrorSummary />
+          <Choices
+            name="canal_preferido"
+            legend="¿Cómo prefieres que te contactemos?"
+            options={CHANNEL_OPTIONS}
+            value="WhatsApp"
+            hint="Según lo que elijas, te pedimos tu teléfono o tu correo."
+          />
+          <Input id="nombre" name="nombre" label="Nombre" required autocomplete="name" data-msg-required="Escribe tu nombre para saber con quién hablamos." />
           <Input id="empresa" name="empresa" label="Empresa" autocomplete="organization" />
-          <Input id="email" name="email" type="email" label="Correo electrónico" required autocomplete="email" />
-          <Input id="telefono" name="telefono" type="tel" label="Teléfono" optional autocomplete="tel" />
-          <Select id="tipo" name="tipo_de_proyecto" label="Tipo de proyecto" placeholder="Selecciona una opción" options={PROJECT_TYPES} />
+          <Input id="telefono" name="telefono" type="tel" label="Teléfono o WhatsApp" required autocomplete="tel" inputmode="tel" hint="10 dígitos, por ejemplo 55 1234 5678." data-contact />
+          <Input id="email" name="email" type="email" label="Correo electrónico" optional autocomplete="email" data-contact />
+          <noscript><p class="text-sm text-fg-muted">Déjanos al menos un teléfono o un correo.</p></noscript>
+          <Choices name="tipo_de_proyecto" variant="chips" legend="Tipo de proyecto" options={PROJECT_TYPES} />
           <Textarea
             id="mensaje"
             name="mensaje"
@@ -57,7 +76,7 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
             {COMPANY.legalName}, con domicilio en {COMPANY.address}, es responsable de los datos personales que usted proporcione en este formulario: nombre, empresa, correo electrónico, teléfono, tipo de proyecto y su mensaje. Los usaremos para responder a su solicitud y darle seguimiento por el medio que eligió. Puede limitar el uso de sus datos o ejercer sus derechos escribiendo a <a href={`mailto:${CONTACT.email}`} class="text-link-base underline underline-offset-4 hover:text-link-hover">{CONTACT.email}</a>. Consulte el <a href="/aviso-de-privacidad" class="text-link-base underline underline-offset-4 hover:text-link-hover">aviso de privacidad integral</a>.
           </p>
 
-          <Checkbox id="consentimiento" name="consentimiento_privacidad" value="si" required>
+          <Checkbox id="consentimiento" name="consentimiento_privacidad" value="si" required data-msg-required="Acepta el aviso de privacidad para poder enviar tu mensaje.">
             He leído el <a href="/aviso-de-privacidad" class="text-link-base underline underline-offset-4 hover:text-link-hover">aviso de privacidad</a> y acepto que Pyramidev use mis datos para responder a esta solicitud.
           </Checkbox>
 
@@ -67,7 +86,16 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
 
           <div id="form-status" role="status" aria-live="polite" class="text-base"></div>
 
-          <Button type="submit">Enviar mensaje</Button>
+          <div class="flex flex-wrap gap-3">
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener"
+              data-send="whatsapp"
+              class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover"
+            >Enviar por WhatsApp</a>
+            <Button type="submit" variant="secondary">Enviar por correo</Button>
+          </div>
         </form>
       </div>
 
@@ -91,7 +119,15 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
               <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Ubicación</dt>
               <dd class="mt-1">{CONTACT.location}</dd>
             </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Horario</dt>
+              <dd class="mt-1">{HOURS.text}</dd>
+            </div>
           </dl>
+          <h2 class="mt-8 text-[1.125rem] leading-[1.3]">Qué pasa después de escribirnos</h2>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-fg-muted">
+            {NEXT_STEPS.map((step) => <li>{step}</li>)}
+          </ol>
           <p class="mt-6 text-sm text-fg-muted">
             Tratamos la información de tu proyecto como confidencial. Si necesitas un acuerdo de confidencialidad antes de platicar, pídelo en tu mensaje.
           </p>
@@ -104,9 +140,16 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
 </BaseLayout>
 
 <script>
-  // Progressive enhancement: without JS the form posts normally to Formspree.
+  import { composeContact, whatsappHref, type BriefValues } from '../data/brief';
+  import { clearOnFix, showSummary, validate } from '../scripts/form-validation';
+  import { wireContactChannel } from '../scripts/contact-channel';
+
+  // Primary: a real link to WhatsApp carrying the message (works as a plain link, no popup).
+  // Secondary: «Enviar por correo» posts to Formspree. Without JS the form posts normally.
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const status = document.getElementById('form-status');
+  const summary = form?.querySelector<HTMLElement>('[data-error-summary]') ?? null;
+  const sendWa = form?.querySelector<HTMLAnchorElement>('[data-send="whatsapp"]');
 
   function show(kind: 'ok' | 'error', text: string) {
     if (!status) return;
@@ -115,51 +158,46 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
     status.dataset.kind = kind;
   }
 
-  type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  const values = (): BriefValues => {
+    const out: BriefValues = {};
+    if (form) new FormData(form).forEach((v, k) => (out[k] = String(v)));
+    return out;
+  };
+  const refresh = () => {
+    if (form && sendWa) sendWa.href = whatsappHref(form.dataset.whatsapp ?? '', composeContact(values()));
+  };
 
-  function setError(control: Control, message: string | null) {
-    const holder = control.closest('[data-field]');
-    const box = holder?.querySelector<HTMLElement>('[data-error]');
-    const text = holder?.querySelector<HTMLElement>('[data-error-text]');
-    if (!box || !text) return;
-    if (message) {
-      text.textContent = message;
-      box.classList.remove('hidden');
-      box.classList.add('flex');
-      control.setAttribute('aria-invalid', 'true');
-    } else {
-      box.classList.add('hidden');
-      box.classList.remove('flex');
-      control.removeAttribute('aria-invalid');
-    }
+  if (form) {
+    clearOnFix(form);
+    form.addEventListener('input', refresh);
+    form.addEventListener('change', refresh);
+    refresh();
   }
 
-  function messageFor(control: Control): string {
-    if (control.validity.valueMissing) {
-      return control instanceof HTMLInputElement && control.type === 'checkbox'
-        ? 'Acepta el aviso de privacidad para poder enviar tu mensaje.'
-        : 'Este campo es obligatorio.';
-    }
-    if (control.validity.typeMismatch) return 'Escribe un correo válido, por ejemplo nombre@empresa.com.';
-    return 'Revisa este campo.';
-  }
+  const contact = form ? wireContactChannel(form, 'telefono', 'email') : null;
+  const check = (): boolean => {
+    if (!form) return false;
+    const errors = [...validate(form), ...(contact?.check() ?? [])];
+    showSummary(summary, errors);
+    return errors.length === 0;
+  };
 
-  form?.querySelectorAll<Control>('input, textarea, select').forEach((control) => {
-    control.addEventListener('input', () => {
-      if (control.getAttribute('aria-invalid') === 'true' && control.checkValidity()) setError(control, null);
-    });
+  sendWa?.addEventListener('click', (event) => {
+    if (!check()) {
+      event.preventDefault();
+      return;
+    }
+    refresh();
+    if ((form?.querySelector<HTMLInputElement>('#_gotcha')?.value ?? '') !== '') {
+      event.preventDefault();
+      return;
+    }
+    setTimeout(() => show('ok', 'Listo: abrimos WhatsApp con tu mensaje. Solo falta que lo envíes desde ahí. Si no se abrió, usa «Enviar por correo».'), 0);
   });
 
   form?.addEventListener('submit', async (event) => {
-    const controls = Array.from(form.querySelectorAll<Control>('input, textarea, select'));
-    controls.forEach((c) => setError(c, c.checkValidity() ? null : messageFor(c)));
-    if (!form.checkValidity()) {
-      event.preventDefault();
-      show('error', 'Error: revisa los campos marcados antes de enviar.');
-      (form.querySelector(':invalid') as HTMLElement | null)?.focus();
-      return;
-    }
     event.preventDefault();
+    if (!check()) return;
     const submit = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
     if (submit) submit.disabled = true;
     show('ok', 'Enviando…');
@@ -171,6 +209,7 @@ const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
       });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
+      refresh();
       show('ok', 'Listo: recibimos tu mensaje. Te respondemos por correo.');
     } catch {
       show('error', 'Error: no pudimos enviar tu mensaje. Inténtalo de nuevo o escríbenos a hola@pyramidev.com.mx.');

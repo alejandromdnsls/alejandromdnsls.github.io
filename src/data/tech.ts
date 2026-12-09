@@ -15,6 +15,9 @@ export interface Tech {
   iconOnly?: boolean;
 }
 
+/** Symbol id of a tech icon in /tech-icons.svg. */
+export const techIconId = (name: string): string => `tech-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+
 const si = (name: string, icon: { path: string }): Tech => ({ name, path: icon.path });
 
 /** Technologies we work with. Monochrome by design; colors come from the theme, not brand logos. */

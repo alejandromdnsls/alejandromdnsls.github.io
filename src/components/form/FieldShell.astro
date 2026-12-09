@@ -14,8 +14,8 @@ const { id, label, hint, error, required, optional, class: className = '' } = As
 <div class={className} data-field>
   <label for={id} class="block text-sm font-medium text-fg">
     {label}
-    {required && <span class="font-light text-fg-muted"> (obligatorio)</span>}
-    {optional && <span class="font-light text-fg-muted"> (opcional)</span>}
+    {/* data-req-mark lets a script switch the marker live (e.g. the contact channel rule). */}
+    {(required || optional) && <span class="font-light text-fg-muted" data-req-mark>{required ? ' (obligatorio)' : ' (opcional)'}</span>}
   </label>
   {hint && <p id={`${id}-hint`} class="mt-1 text-sm text-fg-muted">{hint}</p>}
   <div class="mt-2"><slot /></div>

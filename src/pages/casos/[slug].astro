@@ -10,6 +10,10 @@ import Section from '../../components/Section.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { SERVICES } from '../../data/services';
 import { CASE_KIND_LABEL as kindLabel } from '../../data/caseKinds';
+import { demoUrlFor } from '../../data/site';
+import { INTENT_PAGES } from '../../data/intentPages';
+import { intentPagesForCase } from '../../lib/relatedCases';
+import { breadcrumbJsonLd, type Crumb } from '../../lib/breadcrumbs';
 
 export async function getStaticPaths() {
   const cases = await getPublishedCases();
@@ -24,27 +28,21 @@ const related = SERVICES.filter((s) => services.includes(s.slug));
 const ordered = sortCases(await getPublishedCases());
 const next = ordered[(ordered.findIndex((c) => c.id === entry.id) + 1) % ordered.length];
 
-const breadcrumb = {
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { name: 'Inicio', path: '/' },
-    { name: 'Casos de estudio', path: '/casos/' },
-    { name: title, path: `/casos/${entry.id}/` },
-  ].map((item, i) => ({
-    '@type': 'ListItem',
-    position: i + 1,
-    name: item.name,
-    item: new URL(item.path, Astro.site).href,
-  })),
-};
+const crumbs: Crumb[] = [
+  { name: 'Casos de estudio', path: '/casos/' },
+  { name: title, path: `/casos/${entry.id}/` },
+];
+const demoUrl = demoUrlFor(entry.id);
+const allLite = (await getPublishedCases()).map((c) => ({ id: c.id, kind: c.data.kind, services: c.data.services }));
+const servicePages = intentPagesForCase({ id: entry.id, kind, services }, INTENT_PAGES, allLite);
 ---
 
-<BaseLayout title={seoTitle ?? `${title} | Pyramidev`} description={seoDescription ?? summary} structuredData={[breadcrumb]}>
+<BaseLayout title={seoTitle ?? `${title} | Pyramidev`} description={seoDescription ?? summary} structuredData={[breadcrumbJsonLd(crumbs, Astro.site)]}>
   <Header slot="header" overDark />
 
   <PageHeader
     compact
-    back={{ href: '/casos', label: 'Casos de estudio' }}
+    breadcrumbs={crumbs}
     eyebrow={`${sector} · ${kindLabel[kind]}`}
     title={title}
     lead={summary}
@@ -59,6 +57,12 @@ const breadcrumb = {
         </article>
       </div>
       <aside class="lg:sticky lg:top-28 lg:col-span-4 lg:self-start" aria-label="Datos del proyecto">
+        {demoUrl && (
+          <div class="mb-8 rounded-lg border border-line bg-panel p-5">
+            <p class="text-sm text-fg-muted">Prueba el producto en su ambiente de demostración, con datos ficticios.</p>
+            <a href={demoUrl} target="_blank" rel="noopener" data-demo-link class="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover">Pruébalo</a>
+          </div>
+        )}
         <dl class="space-y-6 border-t border-line-strong pt-4">
           <div>
             <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Sector</dt>
@@ -80,6 +84,16 @@ const breadcrumb = {
               </ul>
             </dd>
           </div>
+          {servicePages.length > 0 && (
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Páginas del servicio</dt>
+            <dd class="mt-1">
+              <ul class="space-y-1">
+                {servicePages.map((p) => <li><a href={`/${p.slug}/`} class="text-link-base underline underline-offset-4 hover:text-link-hover">{p.serviceName}</a></li>)}
+              </ul>
+            </dd>
+          </div>
+          )}
           {stack.length > 0 && (
             <div>
               <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Tecnologías</dt>

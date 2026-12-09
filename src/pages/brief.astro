@@ -1,0 +1,413 @@
+---
+/**
+ * «Cuéntanos tu proyecto»: step-by-step brief for Pyramidev services (development and
+ * hardware, kept apart). No backend. With JavaScript it shows one step at a time and the
+ * primary action is a real link to WhatsApp whose text is the visitor's answers (owner,
+ * 2026-12-08: WhatsApp converts better than e-mail); the confirmation offers e-mail as the
+ * secondary option. Without JavaScript it is one long form that posts to a mailto: address.
+ * Never asks for a budget.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Section from '../components/Section.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Button from '../components/Button.astro';
+import Input from '../components/form/Input.astro';
+import Textarea from '../components/form/Textarea.astro';
+import Checkbox from '../components/form/Checkbox.astro';
+import Choices from '../components/form/Choices.astro';
+import ErrorSummary from '../components/form/ErrorSummary.astro';
+import { CONTACT, NEXT_STEPS, WHATSAPP_URL } from '../data/site';
+import { COMPANY, PRIVACY_NOTICE } from '../data/legal';
+import { breadcrumbJsonLd, type Crumb } from '../lib/breadcrumbs';
+import BriefFieldInput from '../components/form/BriefFieldInput.astro';
+import { BRIEF_FORM_ID, BRIEF_SUBJECT, CHANNEL_OPTIONS, GROUPS, STEP_NAMES, TIMINGS, goalField } from '../data/brief';
+
+const crumbs: Crumb[] = [{ name: 'Cuéntanos tu proyecto', path: '/brief/' }];
+const total = STEP_NAMES.length;
+const mailAction = `mailto:${CONTACT.email}?subject=${encodeURIComponent(BRIEF_SUBJECT)}`;
+const link = 'text-link-base underline underline-offset-4 hover:text-link-hover';
+const stepTitle = 'text-[1.375rem] leading-[1.3] outline-none';
+---
+
+<BaseLayout
+  title="Cuéntanos tu proyecto | Pyramidev"
+  description="Brief por pasos para contarnos qué necesitas: software a la medida o equipo de impresión y etiquetas. Lo envías por WhatsApp y te respondemos con los siguientes pasos."
+  structuredData={[breadcrumbJsonLd(crumbs, Astro.site)]}
+>
+  <Header slot="header" overDark />
+
+  <PageHeader
+    compact
+    breadcrumbs={crumbs}
+    eyebrow="Brief del proyecto"
+    title="Cuéntanos tu proyecto"
+    lead="Cinco pasos cortos: las preguntas se ajustan a lo que necesitas. Al final se arma un mensaje con tus respuestas y lo envías por WhatsApp. Nunca te pedimos tu presupuesto."
+  />
+
+  <Section size="xl">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <aside class="order-last space-y-6 lg:order-first lg:col-span-4" aria-label="Qué pasa después">
+        <div class="rounded-lg border border-line bg-panel p-6">
+          <h2 class="text-[1.375rem] leading-[1.3]">Qué pasa después</h2>
+          <ol class="mt-4 list-decimal space-y-3 pl-5 text-fg-muted">
+            {NEXT_STEPS.map((step) => <li>{step}</li>)}
+          </ol>
+        </div>
+        <p class="text-sm text-fg-muted">
+          ¿Prefieres platicarlo directo? <a href={WHATSAPP_URL} target="_blank" rel="noopener" class={link}>Escríbenos por WhatsApp</a> o a <a href={`mailto:${CONTACT.email}`} class={link}>{CONTACT.email}</a>.
+        </p>
+        <p class="text-sm text-fg-muted">
+          Este brief es para los servicios de Pyramidev. Si buscas nuestros productos para facturar boletos o administrar tu comunidad, visita su sitio desde <a href="/casos/" class={link}>casos de estudio</a>.
+        </p>
+      </aside>
+
+      <div class="lg:col-span-8">
+        <script is:inline>document.documentElement.classList.add('js-brief');</script>
+        <form
+          id="brief-form"
+          class="brief space-y-8"
+          action={mailAction}
+          method="post"
+          enctype="text/plain"
+          novalidate
+          data-whatsapp={CONTACT.whatsapp.number}
+          data-email={CONTACT.email}
+        >
+          <div class="brief-js" data-progress>
+            <p class="text-sm text-fg-muted">
+              <span data-progress-label>Paso 1 de {total}</span> · <strong class="font-medium text-fg" data-progress-name>{STEP_NAMES[0]}</strong>
+            </p>
+            <div
+              class="mt-3 h-1.5 overflow-hidden rounded-sm bg-panel"
+              role="progressbar"
+              aria-label="Avance del brief"
+              aria-valuemin="1"
+              aria-valuemax={total}
+              aria-valuenow="1"
+              aria-valuetext={`Paso 1 de ${total}`}
+              data-progress-bar
+            >
+              <span class="block h-full bg-brand" style={`width:${100 / total}%`}></span>
+            </div>
+          </div>
+
+          <ErrorSummary />
+
+          <input type="hidden" name="formulario" value={BRIEF_FORM_ID} />
+          <input type="hidden" name="aviso_version" value={PRIVACY_NOTICE.version} />
+          <div class="sr-only" aria-hidden="true">
+            <label for="_gotcha">No llenes este campo</label>
+            <input id="_gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <p data-dropped-notice role="status" class="rounded-md border border-line-strong bg-panel p-4 text-sm text-fg" hidden></p>
+
+          <section class="brief-step is-current space-y-6" data-step="1" aria-labelledby="paso-1">
+            <h2 id="paso-1" tabindex="-1" class={stepTitle}><span class="block text-sm font-medium text-link-base">Paso 1 de {total}</span>¿Qué necesitas?</h2>
+            <Choices
+              name="grupo"
+              legend="Tipo de proyecto"
+              columns={2}
+              options={GROUPS.map((g) => ({ value: g.value, label: g.label, note: g.note }))}
+              required
+              msgRequired="Elige el tipo de proyecto para continuar."
+            />
+          </section>
+
+          <section class="brief-step space-y-6" data-step="2" aria-labelledby="paso-2">
+            <h2 id="paso-2" tabindex="-1" class={stepTitle}><span class="block text-sm font-medium text-link-base">Paso 2 de {total}</span>Detalles</h2>
+            {GROUPS.map((g) => (
+              <div class="brief-group space-y-6" data-group={g.value}>
+                <p class="brief-nojs text-sm font-medium text-link-base">Si elegiste «{g.label}»:</p>
+                {g.fields.map((f) => <BriefFieldInput field={f} />)}
+              </div>
+            ))}
+          </section>
+
+          <section class="brief-step space-y-6" data-step="3" aria-labelledby="paso-3">
+            <h2 id="paso-3" tabindex="-1" class={stepTitle}><span class="block text-sm font-medium text-link-base">Paso 3 de {total}</span>Objetivo y plazo</h2>
+            {GROUPS.map((g) => (
+              <div class="brief-group space-y-3" data-group={g.value}>
+                <p class="brief-nojs text-sm font-medium text-link-base">Si elegiste «{g.label}»:</p>
+                <Choices
+                  name={goalField(g.value)}
+                  legend="Objetivo principal"
+                  options={g.goals}
+                  columns={2}
+                  required
+                  msgRequired="Elige el objetivo principal para continuar."
+                />
+              </div>
+            ))}
+            <Choices name="plazo" variant="chips" legend="¿Para cuándo lo necesitas?" options={TIMINGS} required msgRequired="Elige un plazo para continuar." />
+            <Textarea
+              id="descripcion"
+              name="descripcion"
+              label="¿Algo más que debamos saber?"
+              optional
+              rows={4}
+              maxlength={1000}
+              hint="Quién lo usa, qué no puede fallar o cualquier detalle útil."
+            />
+          </section>
+
+          <section class="brief-step space-y-6" data-step="4" aria-labelledby="paso-4">
+            <h2 id="paso-4" tabindex="-1" class={stepTitle}><span class="block text-sm font-medium text-link-base">Paso 4 de {total}</span>Tus datos</h2>
+            <Choices
+              name="canal_preferido"
+              legend="¿Cómo prefieres que te contactemos?"
+              options={CHANNEL_OPTIONS}
+              value="WhatsApp"
+              hint="Según lo que elijas, te pedimos tu teléfono o tu correo."
+            />
+            <Input id="nombre" name="nombre" label="Nombre" required autocomplete="name" data-msg-required="Escribe tu nombre para saber con quién hablamos." />
+            <Input id="empresa" name="empresa" label="Empresa" optional autocomplete="organization" />
+            <Input id="telefono" name="telefono" type="tel" label="Teléfono o WhatsApp" required autocomplete="tel" inputmode="tel" hint="10 dígitos, por ejemplo 55 1234 5678." data-contact />
+            <Input id="correo" name="correo" type="email" label="Correo electrónico" optional autocomplete="email" data-contact />
+            <p class="brief-nojs text-sm text-fg-muted">Déjanos al menos un teléfono o un correo.</p>
+          </section>
+
+          <section class="brief-step space-y-6" data-step="5" aria-labelledby="paso-5">
+            <h2 id="paso-5" tabindex="-1" class={stepTitle}><span class="block text-sm font-medium text-link-base">Paso 5 de {total}</span>Revisa y envía</h2>
+            <p class="brief-js text-fg-muted">Así llegará tu mensaje. Si algo no está bien, regresa con «Atrás» y corrígelo.</p>
+            <div class="brief-js rounded-lg border border-line bg-panel p-5">
+              <p class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Tu mensaje</p>
+              <p class="mt-3 whitespace-pre-line break-words text-sm text-fg" data-preview></p>
+            </div>
+
+            {/* Simplified privacy notice (templates/legal/sitios/aviso-privacidad-simplificado.html); it must match the integral notice and the fields above. */}
+            <p class="text-sm font-light text-fg-muted">
+              {COMPANY.legalName}, con domicilio en {COMPANY.address}, es responsable de los datos personales que usted proporcione en este formulario: nombre, empresa, correo electrónico, teléfono y lo que nos cuente de su proyecto. Los usaremos para responder a su solicitud y darle seguimiento por el medio que eligió. El mensaje se envía desde su WhatsApp o su correo; este sitio no lo guarda. Puede limitar el uso de sus datos o ejercer sus derechos escribiendo a <a href={`mailto:${CONTACT.email}`} class={link}>{CONTACT.email}</a>. Consulte el <a href="/aviso-de-privacidad" class={link}>aviso de privacidad integral</a>.
+            </p>
+
+            <Checkbox id="consentimiento" name="consentimiento_privacidad" value="si" required data-msg-required="Acepta el aviso de privacidad para poder enviar tu brief.">
+              He leído el <a href="/aviso-de-privacidad" class={link}>aviso de privacidad</a> y acepto que Pyramidev use mis datos para responder a esta solicitud.
+            </Checkbox>
+
+            <div class="flex flex-wrap gap-3">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener"
+                data-send="whatsapp"
+                class="brief-js inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover"
+              >
+                Enviar por WhatsApp
+              </a>
+              <div class="brief-nojs"><Button type="submit">Enviar por correo</Button></div>
+            </div>
+          </section>
+
+          <div class="brief-js flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6" data-nav>
+            <Button variant="secondary" class="brief-back" type="button">Atrás</Button>
+            <Button type="button" class="brief-next ml-auto">Siguiente</Button>
+          </div>
+
+          <section class="space-y-5 rounded-lg border border-line-strong bg-panel p-6" data-done hidden aria-labelledby="brief-listo" tabindex="-1">
+            <h2 id="brief-listo" class="text-[1.375rem] leading-[1.3]">Listo: tu mensaje está en WhatsApp</h2>
+            <p class="text-fg-muted">Solo falta que lo envíes desde WhatsApp. Te respondemos por el medio que elegiste. Si WhatsApp no se abrió, usa el botón de abajo, o envíalo por correo.</p>
+            <div class="flex flex-wrap gap-3">
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener" data-done-whatsapp class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover">Abrir WhatsApp de nuevo</a>
+              <a href={mailAction} data-done-email class="inline-flex min-h-11 items-center justify-center rounded-md border border-line-strong px-5 py-3 text-sm font-medium text-fg transition-colors duration-200 hover:border-brand hover:text-link-base">Enviar por correo</a>
+            </div>
+            <p><button type="button" class={`${link} min-h-11 text-sm`} data-edit>Editar mi brief</button></p>
+          </section>
+        </form>
+      </div>
+    </div>
+  </Section>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  :global(html.js-brief) .brief-nojs { display: none; }
+  :global(html:not(.js-brief)) .brief-js { display: none; }
+  :global(html.js-brief) .brief-step:not(.is-current) { display: none; }
+  :global(html.js-brief) .brief.is-done .brief-step,
+  :global(html.js-brief) .brief.is-done [data-nav],
+  :global(html.js-brief) .brief.is-done [data-progress] { display: none; }
+  :global(html:not(.js-brief)) .brief-step + .brief-step { border-top: 1px solid var(--color-border); padding-top: 2rem; }
+</style>
+
+<script>
+  import { GROUPS, composeBrief, mailtoHref, sanitize, whatsappHref, STEP_NAMES, type BriefValues } from '../data/brief';
+  import { clearOnFix, showSummary, validate } from '../scripts/form-validation';
+  import { wireContactChannel } from '../scripts/contact-channel';
+
+  try {
+    const form = document.getElementById('brief-form') as HTMLFormElement | null;
+    if (form) init(form);
+  } catch (e) {
+    console.error(e);
+  }
+
+  function init(form: HTMLFormElement) {
+    const steps = Array.from(form.querySelectorAll<HTMLElement>('.brief-step'));
+    const summary = form.querySelector<HTMLElement>('[data-error-summary]');
+    const back = form.querySelector<HTMLButtonElement>('.brief-back');
+    const next = form.querySelector<HTMLButtonElement>('.brief-next');
+    const sendWa = form.querySelector<HTMLAnchorElement>('[data-send="whatsapp"]');
+    const done = form.querySelector<HTMLElement>('[data-done]');
+    const doneWa = form.querySelector<HTMLAnchorElement>('[data-done-whatsapp]');
+    const doneMail = form.querySelector<HTMLAnchorElement>('[data-done-email]');
+    const preview = form.querySelector<HTMLElement>('[data-preview]');
+    const number = form.dataset.whatsapp ?? '';
+    const email = form.dataset.email ?? '';
+    let current = 0;
+    const contact = wireContactChannel(form, 'telefono', 'correo');
+    const contactStep = form.querySelector('#telefono')?.closest('.brief-step');
+    // Generic checks plus the contact-channel rule on the step that holds the contact fields.
+    const checkStep = (step: HTMLElement) => [...validate(step), ...(step === contactStep ? contact.check() : [])];
+
+    const values = (): BriefValues => {
+      const out: BriefValues = {};
+      new FormData(form).forEach((v, k) => {
+        const s = String(v);
+        const prev = out[k];
+        out[k] = prev === undefined ? s : Array.isArray(prev) ? [...prev, s] : [prev, s];
+      });
+      return out;
+    };
+
+    // The send links always carry the current answers, so the click is a plain link navigation.
+    const refresh = () => {
+      const text = composeBrief(values());
+      if (preview) preview.textContent = text;
+      const wa = whatsappHref(number, text);
+      if (sendWa) sendWa.href = wa;
+      if (doneWa) doneWa.href = wa;
+      if (doneMail) doneMail.href = mailtoHref(email, text);
+    };
+
+    const notice = form.querySelector<HTMLElement>('[data-dropped-notice]');
+    const labelOf = (name: string) =>
+      GROUPS.flatMap((g) => g.fields).find((f) => f.name === name)?.short ?? (name.startsWith('objetivo_') ? 'Objetivo' : name);
+
+    // Clears the controls of answers that no longer apply (src/data/brief.ts `sanitize`).
+    const clearDropped = (): string[] => {
+      const { values: clean, dropped } = sanitize(values());
+      for (const name of dropped) {
+        const keep = clean[name];
+        const kept = Array.isArray(keep) ? keep : keep ? [keep] : [];
+        form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${CSS.escape(name)}"]`).forEach((el) => {
+          if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) el.checked = kept.includes(el.value);
+          else el.value = '';
+        });
+      }
+      return dropped;
+    };
+
+    // Shows only the chosen group's questions and the follow-ups whose trigger is answered.
+    const applyBranches = () => {
+      const group = form.querySelector<HTMLInputElement>('input[name="grupo"]:checked')?.value ?? '';
+      form.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+        g.hidden = g.dataset.group !== group;
+      });
+      form.querySelectorAll<HTMLElement>('[data-show-field]').forEach((el) => {
+        const field = el.dataset.showField ?? '';
+        const value = el.dataset.showValue ?? '';
+        el.hidden = !Array.from(form.querySelectorAll<HTMLInputElement>(`input[name="${CSS.escape(field)}"]:checked`)).some((i) => i.value === value);
+      });
+    };
+
+    const show = (i: number, focus = true) => {
+      current = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach((s, n) => s.classList.toggle('is-current', n === current));
+      const label = form.querySelector('[data-progress-label]');
+      const name = form.querySelector('[data-progress-name]');
+      const bar = form.querySelector<HTMLElement>('[data-progress-bar]');
+      const text = `Paso ${current + 1} de ${steps.length}`;
+      if (label) label.textContent = text;
+      if (name) name.textContent = STEP_NAMES[current];
+      if (bar) {
+        bar.setAttribute('aria-valuenow', String(current + 1));
+        bar.setAttribute('aria-valuetext', text);
+        const fill = bar.firstElementChild as HTMLElement | null;
+        if (fill) fill.style.width = `${((current + 1) / steps.length) * 100}%`;
+      }
+      if (back) back.hidden = current === 0;
+      if (next) next.hidden = current === steps.length - 1;
+      if (summary) summary.hidden = true;
+      refresh();
+      if (focus) steps[current].querySelector<HTMLElement>('h2')?.focus();
+    };
+
+    const stepValid = (i: number) => {
+      const errors = checkStep(steps[i]);
+      showSummary(summary, errors);
+      return errors.length === 0;
+    };
+
+    // Preselect from links such as /brief/?grupo=sitio
+    const params = new URLSearchParams(location.search);
+    for (const [k, v] of params) {
+      form.querySelectorAll<HTMLInputElement>(`input[name="${CSS.escape(k)}"]`).forEach((input) => {
+        if ((input.type === 'radio' || input.type === 'checkbox') && input.value === v) input.checked = true;
+      });
+    }
+
+    clearOnFix(form);
+    form.addEventListener('change', (ev) => {
+      const changedGroup = (ev.target as HTMLInputElement).name === 'grupo';
+      applyBranches();
+      const dropped = clearDropped();
+      applyBranches();
+      if (notice) {
+        if (changedGroup && dropped.length) {
+          const names = [...new Set(dropped.map(labelOf))].join(', ');
+          notice.textContent = `Cambiaste el tipo de proyecto: quitamos ${dropped.length === 1 ? 'la respuesta' : 'las respuestas'} que ya no aplican (${names}).`;
+          notice.hidden = false;
+        } else if (changedGroup) notice.hidden = true;
+      }
+      refresh();
+    });
+    form.addEventListener('input', refresh);
+    back?.addEventListener('click', () => show(current - 1));
+    next?.addEventListener('click', () => {
+      if (stepValid(current)) show(current + 1);
+    });
+    // Enter inside a text field goes to the next step instead of posting the mailto fallback.
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (current < steps.length - 1 && stepValid(current)) show(current + 1);
+    });
+
+    sendWa?.addEventListener('click', (ev) => {
+      for (let i = 0; i < steps.length; i++) {
+        applyBranches();
+        const errors = checkStep(steps[i]);
+        if (errors.length) {
+          ev.preventDefault();
+          show(i, false);
+          checkStep(steps[i]);
+          showSummary(summary, errors);
+          return;
+        }
+      }
+      refresh();
+      const bot = (form.querySelector<HTMLInputElement>('#_gotcha')?.value ?? '') !== '';
+      if (bot) ev.preventDefault();
+      // Let the link open WhatsApp (app on phones, WhatsApp Web on desktop), then confirm.
+      setTimeout(() => {
+        form.classList.add('is-done');
+        if (done) {
+          done.hidden = false;
+          done.focus();
+        }
+      }, 0);
+    });
+
+    form.querySelector('[data-edit]')?.addEventListener('click', () => {
+      form.classList.remove('is-done');
+      if (done) done.hidden = true;
+      show(steps.length - 1);
+    });
+
+    applyBranches();
+    clearDropped();
+    show(0, false);
+  }
+</script>

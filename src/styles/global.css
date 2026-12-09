@@ -250,3 +250,57 @@ html.js-reveal .hero-rise { animation: hero-rise 320ms cubic-bezier(0.2, 0, 0, 1
 @media (prefers-reduced-motion: reduce) {
   html.js-reveal .hero-rise { animation: none; }
 }
+
+/* ------------------------------------------------------------------------------------------------
+   Site effects (src/scripts/effects.ts). Only transform and opacity move; no layout changes; nothing
+   animates under prefers-reduced-motion.
+   ------------------------------------------------------------------------------------------------ */
+.fx-num { font-variant-numeric: tabular-nums; }
+
+/* «Cuatro pasos»: a line that fills 01→04 as the section scrolls. */
+.fx-steps-track { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fx-steps-track {
+    display: block;
+    height: 2px;
+    background: var(--pv-ink-line);
+    overflow: hidden;
+  }
+  .fx-steps-track + ol { margin-top: 1.5rem; }
+  .fx-steps-track span {
+    display: block;
+    height: 100%;
+    background: var(--pv-blue-tint);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: view()) {
+    [data-steps] { view-timeline-name: --pasos; }
+    .fx-steps-track span {
+      animation-name: fx-fill;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+    }
+    /* Separate rule on purpose: the CSS minifier would fold the timeline into the `animation`
+       shorthand, which browsers reject. */
+    [data-steps-fill] {
+      animation-timeline: --pasos;
+      animation-range: entry 30% cover 65%;
+    }
+  }
+}
+@keyframes fx-fill { to { transform: scaleX(1); } }
+
+.frame-shot { overflow: hidden; }
+
+/* Glass floating nav (DESIGN.md §6 exception): tokens only, solid fallback. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .nav-shell {
+    background-color: color-mix(in oklab, var(--color-bg) var(--glass-header-opacity), transparent);
+    -webkit-backdrop-filter: blur(var(--glass-header-blur)) saturate(var(--glass-header-saturate));
+    backdrop-filter: blur(var(--glass-header-blur)) saturate(var(--glass-header-saturate));
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .nav-shell { background-color: var(--color-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

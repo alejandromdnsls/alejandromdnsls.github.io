@@ -1,0 +1,37 @@
+---
+// Visible breadcrumbs, same look as the intent pages' hero crumbs (hero/IntentHero.astro): slash
+// separators, 44px targets. Pass the same items to BaseLayout's BreadcrumbList (lib/breadcrumbs.ts).
+import { trail, type Crumb } from '../lib/breadcrumbs';
+
+interface Props {
+  items: Crumb[];
+  /** `dark` on Base Oscura headers, `light` on canvas. */
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+const { items, tone = 'dark', class: className = '' } = Astro.props;
+const all = trail(items);
+---
+
+<nav aria-label="Ruta de navegación" class:list={['text-sm', className]}>
+  <ol class:list={['pv-crumbs', tone === 'dark' ? 'is-dark' : 'is-light']}>
+    {all.map((c, i) => (
+      <li>{i === all.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.path}>{c.name}</a>}</li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .pv-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .pv-crumbs li { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .pv-crumbs li + li::before { content: '/'; }
+  .pv-crumbs a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+  .is-dark { color: var(--pv-lilac); }
+  .is-dark li + li::before { color: var(--pv-lilac-strong); }
+  .is-dark a { color: var(--pv-sky); }
+  .is-dark a:hover, .is-dark [aria-current] { color: var(--pv-white); }
+  .is-light { color: var(--color-text-muted); }
+  .is-light a { color: var(--color-link); }
+  .is-light a:hover { color: var(--color-link-hover); }
+  .is-light [aria-current] { color: var(--color-text); }
+</style>

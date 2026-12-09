@@ -20,5 +20,7 @@ const src = on === 'dark' ? isotipoDark : isotipoLight;
   width={1000}
   aria-hidden="true"
   loading="eager"
+  fetchpriority="low"
+  quality={60}
   class:list={['pointer-events-none absolute select-none', className]}
 />

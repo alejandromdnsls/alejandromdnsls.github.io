@@ -1,0 +1,97 @@
+---
+// Page-specific isometric vignettes in the «fábrica viva» style (same kit, materials, floor grid and motion
+// language: 12 s cycle, 300 ms pops, the brand easing). `printer`: a thermal printer printing a label with two
+// QR codes (self-invoicing and WhatsApp). `cfdi`: a point-of-sale terminal whose invoice pops up and gets stamped.
+// Static by default: the label printed, the invoice stamped; motion is opt-in under no-preference.
+import { CYCLE as T, P, RESET, createIso, motionOnly, n, win } from './iso';
+
+interface Props {
+  kind: 'printer' | 'cfdi';
+  /** Accessible description of the scene. */
+  label: string;
+  class?: string;
+}
+const { kind, label, class: className = 'hf-art block h-auto w-full' } = Astro.props;
+const { ext, box, onFace, line, viewBox } = createIso();
+
+// A generic QR-like glyph (three finder squares plus a fixed pseudo-random fill; not a real code).
+const qr = (seed: number) => {
+  const N = 11;
+  let s = seed;
+  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const finder = (x: number, y: number) => `M${x} ${y}h4v4h-4zM${x + 1} ${y + 1}v2h2v-2z`;
+  let d = finder(0, 0) + finder(N - 4, 0) + finder(0, N - 4);
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      const inFinder = (x < 5 && y < 5) || (x > N - 6 && y < 5) || (x < 5 && y > N - 6);
+      if (!inFinder && rnd() > 0.5) d += `M${x} ${y}h1v1h-1z`;
+    }
+  return d;
+};
+
+// Floor slab with the brand-blue grid.
+const F = { x0: -40, x1: 40, y0: -36, y1: 36 };
+let svg = box(F.x0, F.y0, -6, F.x1 - F.x0, F.y1 - F.y0, 6, 'k-fl');
+for (let g = F.x0 + 16; g < F.x1; g += 16) svg += line(P(g, F.y0, 0), P(g, F.y1, 0), 'grid');
+for (let g = F.y0 + 16; g < F.y1; g += 16) svg += line(P(F.x0, g, 0), P(F.x1, g, 0), 'grid');
+
+let css = '';
+let rules = '';
+if (kind === 'printer') {
+  // Printer body, front panel with a status light, paper slot on top.
+  svg += box(-22, -16, 0, 44, 30, 15, 'k-pr') + box(-22, 11, 2, 44, 3, 6, 'k-pf');
+  svg += onFace(-22, 14, 8, '<rect x="33" y="1.6" width="7" height="2.4" rx="1" class="led-off"/><rect x="33" y="1.6" width="7" height="2.4" rx="1" class="led-on hv-v-led"/>');
+  svg += line(P(-15, 1, 15), P(15, 1, 15), 'slot');
+  // The label rises out of the slot (clipped at the slot line): two QR codes, each with its glyph.
+  const LW = 30, LH = 34;
+  const [c0, c1, c2, c3] = [P(-15, 1, 15), P(15, 1, 15), P(15, 1, 15 + LH + 4), P(-15, 1, 15 + LH + 4)];
+  ext.push(c2, c3);
+  const face = `<rect width="${LW}" height="${LH}" rx="1.2" class="label"/>` +
+    `<g transform="translate(2.5 3) scale(1.05)"><path d="${qr(7)}" class="qr"/></g>` +
+    `<g transform="translate(15.5 3) scale(1.05)"><path d="${qr(19)}" class="qr"/></g>` +
+    // Glyphs under the codes: a document (self-invoicing) and a chat bubble (WhatsApp).
+    `<path d="M5.5 18.5h4l2 2v6h-6z" class="glyph"/><path d="M18.5 19h8v5h-5l-2 2v-2h-1z" class="glyph"/>` +
+    `<rect x="3" y="29" width="10" height="1.4" rx=".6" class="bar"/><rect x="17" y="29" width="10" height="1.4" rx=".6" class="bar"/>`;
+  svg += `<clipPath id="hv-slot"><polygon points="${[c0, c1, c2, c3].map((p) => p.map(n).join(',')).join(' ')}"/></clipPath>`;
+  svg += `<g clip-path="url(#hv-slot)"><g class="hv-v-print" style="--h:${LH + 2}px">${onFace(-15, 1, 15 + LH, face)}</g></g>`;
+  css += win('hv-v-led', 0, 40) + '@keyframes hv-v-print{0%{transform:translateY(var(--h))}40%,96%{transform:none}96.01%,100%{transform:translateY(var(--h))}}';
+  rules += `.hv-v-print{animation:hv-v-print ${T}s linear infinite}.hf-art .hv-v-led{animation:hv-v-led ${T}s steps(1,end) infinite}`;
+} else {
+  // Point-of-sale terminal: base, stand and screen with a receipt line.
+  svg += box(-20, -14, 0, 40, 28, 5, 'k-pl') + box(-4, -4, 5, 8, 6, 8, 'k-st') + box(-17, -6, 13, 34, 3, 22, 'k-sc');
+  svg += onFace(-17, -3, 35, '<rect x="3" y="3" width="16" height="2" rx=".6" class="code-a"/><rect x="3" y="7.5" width="24" height="2" rx=".6" class="code-b"/><rect x="3" y="12" width="12" height="2" rx=".6" class="code-a"/><rect x="21" y="15" width="10" height="4" rx="1" class="ok-box"/>');
+  // The invoice: a flat card above the terminal with a stamp that ticks green.
+  const [cx, cy] = P(0, -6, 52);
+  const W = 50, H = 40;
+  const x0 = cx - W / 2, y0 = cy - H - 4;
+  ext.push([x0, y0], [x0 + W, y0 + H]);
+  svg += line([cx, y0 + H], P(0, -4.5, 35), 'tether');
+  svg += `<g class="hv-v-pop"><g transform="translate(${n(x0)} ${n(y0)})"><rect width="${W}" height="${H}" rx="3" class="card"/>` +
+    `<text x="6" y="11" class="card-text">CFDI</text><rect x="6" y="16" width="26" height="2.6" rx="1" class="ink-3"/><rect x="6" y="22" width="20" height="2.6" rx="1" class="ink-3"/><rect x="6" y="28" width="24" height="2.6" rx="1" class="ink-3"/>` +
+    `<circle cx="39" cy="28" r="6.5" class="tick-off"/><g class="hv-v-stamp"><circle cx="39" cy="28" r="6.5" class="tick-on"/><path d="M35.8 28l2.2 2.2 4-4.4" class="tick-mark"/></g></g></g>`;
+  css += '@keyframes hv-v-pop{0%,8%{opacity:0;transform:translateY(6px)}10.5%,96%{opacity:1;transform:none}100%{opacity:0}}' + win('hv-v-stamp', 30, RESET);
+  rules += `.hf-art .hv-v-pop{animation:hv-v-pop ${T}s cubic-bezier(0.2,0,0,1) infinite}.hf-art .hv-v-stamp{animation:hv-v-stamp ${T}s steps(1,end) infinite}`;
+}
+const frame = viewBox(4);
+const motionCss = css + motionOnly(rules);
+---
+
+<div class="hf-stage-wrap">
+  <svg class={className} viewBox={frame} role="img" aria-label={label} set:html={svg} />
+  <style is:inline set:html={motionCss}></style>
+</div>
+
+<style is:global>
+  .hf-art .k-pr.t { fill: var(--pv-white); }
+  .hf-art .k-pr.l { fill: var(--pv-mist); }
+  .hf-art .k-pr.r { fill: var(--pv-sky); }
+  .hf-art .k-pf.t, .hf-art .k-pf.l { fill: var(--pv-navy); }
+  .hf-art .k-pf.r { fill: var(--pv-ink); }
+  .hf-art .slot { stroke: var(--pv-ink); stroke-width: 2; stroke-linecap: round; }
+  .hf-art .label { fill: var(--pv-white); stroke: var(--pv-line); stroke-width: 0.6; }
+  .hf-art .qr { fill: var(--pv-ink); shape-rendering: crispEdges; }
+  .hf-art .glyph { fill: none; stroke: var(--pv-blue); stroke-width: 1; stroke-linejoin: round; }
+  .hf-art .bar { fill: var(--pv-lilac); }
+  /* Static state: the label printed. */
+  .hv-v-print { transform: none; }
+</style>

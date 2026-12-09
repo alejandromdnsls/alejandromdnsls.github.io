@@ -7,26 +7,45 @@ interface Props {
   title?: string;
   text?: string;
   label?: string;
+  /** Primary action: the call (default) or WhatsApp, which then comes first. */
+  primary?: 'call' | 'whatsapp';
+  /** WhatsApp link; defaults to the site-wide prefilled message. */
+  whatsappUrl?: string;
 }
 const {
   title = 'Cuéntanos qué necesitas resolver',
   text = 'Platicamos unos minutos, entendemos tu operación y te proponemos un plan de trabajo con alcance y tiempos.',
   label = 'Agenda una llamada',
+  primary = 'call',
+  whatsappUrl = WHATSAPP_URL,
 } = Astro.props;
 ---
 
 <!-- Brand blue band; the footer below is Base Oscura so the two never merge. White text on blue is 5.94:1. -->
-<Section tone="brand" size="xl" class="py-16 lg:py-24">
+<Section tone="brand" size="xl" class="py-16 lg:py-24" data-cta-band>
   <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
     <div class="lg:col-span-7">
       <h2 class="text-headline">{title}</h2>
       <p class="mt-4 max-w-xl text-lg text-white">{text}</p>
     </div>
     <div class="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
-      <Button {...schedulerLink} variant="inverse" class="px-7 py-4 text-base">{label}</Button>
-      <Button href={WHATSAPP_URL} target="_blank" rel="noopener" variant="outline-white" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
+      {primary === 'whatsapp' ? (
+        <>
+          <Button href={whatsappUrl} target="_blank" rel="noopener" variant="inverse" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
+          <Button {...schedulerLink} variant="outline-white" class="px-7 py-4 text-base">{label}</Button>
+        </>
+      ) : (
+        <>
+          <Button {...schedulerLink} variant="inverse" class="px-7 py-4 text-base">{label}</Button>
+          <Button href={whatsappUrl} target="_blank" rel="noopener" variant="outline-white" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
+        </>
+      )}
     </div>
   </div>
+  <!-- Tertiary action: a plain link, so the band keeps one clear primary button. -->
+  <p class="mt-6 text-white lg:text-right">
+    ¿Prefieres escribirlo con calma? <a href="/brief/" class="inline-flex min-h-11 items-center font-medium text-white underline underline-offset-4 hover:decoration-2">Cuéntanos tu proyecto</a>
+  </p>
   <ul class="mt-12 flex flex-col gap-3 border-t border-white pt-6 text-sm text-white sm:flex-row sm:flex-wrap sm:gap-x-10">
     <li><a class="underline-offset-4 hover:underline" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
     <li><a class="underline-offset-4 hover:underline" href={`tel:${CONTACT.phone.tel}`}>{CONTACT.phone.display}</a></li>

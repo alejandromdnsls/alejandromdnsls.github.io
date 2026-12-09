@@ -98,9 +98,11 @@ test('the FAQPage JSON-LD of the built home matches the rendered FAQ', () => {
   const ctaAt = html.indexOf('Cuéntanos qué necesitas resolver');
   assert.ok(faqAt > 0 && ctaAt > faqAt, 'the FAQ section comes before the final CTA band');
 
-  const reducer = html.match(/<p[^>]+data-risk-reducer[^>]*>([\s\S]*?)<\/p>/);
-  assert.ok(reducer, 'risk-reducer line missing');
-  assert.equal(stripTags(reducer[1]), RISK_REDUCER.text);
+  // The risk-reducer line under the hero CTA became the hero proof chips (owner round, 2026-12-05); each chip
+  // restates one declared fact of RISK_REDUCER or a kit claim, so the facts still come from terms.json.
+  const chips = [...html.matchAll(/<li\b[^>]*class="hf-proof"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => stripTags(m[1]));
+  assert.ok(chips.includes('Pago por etapas aceptadas') && RISK_REDUCER.facts.some((f) => /aceptaci/.test(f.text ?? f.value ?? JSON.stringify(f))), 'acceptance chip without its declared fact');
+  assert.ok(chips.includes('El código es tuyo al liquidar') && /el código es tuyo al liquidar/.test(RISK_REDUCER.text), 'code-ownership chip without its declared fact');
 });
 
 test('the risk-reducer section has distinct items, each with declared facts', () => {

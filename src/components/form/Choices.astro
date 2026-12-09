@@ -1,0 +1,136 @@
+---
+/**
+ * Radio or checkbox group drawn as our own option cards or chips (never native UI):
+ * the native input stays in the DOM, visually hidden, so keyboard, forms and no-JS keep
+ * working; the card shows the state with border and check. Errors render like FieldShell.
+ * Required checkbox groups («elige al menos una») are validated by src/scripts/form-validation.ts.
+ */
+type Opt = string | { value: string; label: string; note?: string };
+interface Props {
+  name: string;
+  legend: string;
+  options: readonly Opt[];
+  type?: 'radio' | 'checkbox';
+  variant?: 'cards' | 'chips';
+  columns?: 1 | 2;
+  value?: string;
+  required?: boolean;
+  /** Inline message when nothing is chosen. */
+  msgRequired?: string;
+  hint?: string;
+  class?: string;
+}
+const {
+  name,
+  legend,
+  options,
+  type = 'radio',
+  variant = 'cards',
+  columns = 1,
+  value,
+  required = false,
+  msgRequired,
+  hint,
+  class: className = '',
+} = Astro.props;
+const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o, note: undefined } : o));
+const base = `${name}-opt`;
+const describedBy = [hint && `${name}-hint`, `${name}-error`].filter(Boolean).join(' ');
+---
+
+<fieldset
+  class:list={['choices', `choices-${variant}`, className]}
+  data-field
+  data-choices
+  data-required={required ? '' : undefined}
+  data-msg-required={msgRequired}
+  aria-describedby={describedBy}
+>
+  <legend class="block text-sm font-medium text-fg">
+    {legend}
+    {required && <span class="font-light text-fg-muted"> (obligatorio)</span>}
+  </legend>
+  {hint && <p id={`${name}-hint`} class="mt-1 text-sm text-fg-muted">{hint}</p>}
+  <div class:list={['choices-list mt-3', { 'sm:grid-cols-2': columns === 2 && variant === 'cards' }]}>
+    {opts.map((o, i) => (
+      <label class="choice" for={`${base}-${i}`}>
+        <input
+          class="choice-input"
+          id={`${base}-${i}`}
+          type={type}
+          name={name}
+          value={o.value}
+          checked={o.value === value}
+          required={type === 'radio' && required}
+        />
+        <span class:list={['choice-mark', type === 'radio' ? 'is-radio' : 'is-check']} aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7" /></svg>
+        </span>
+        <span class="choice-text">
+          {o.label}
+          {o.note && <small>{o.note}</small>}
+        </span>
+      </label>
+    ))}
+  </div>
+  <p id={`${name}-error`} data-error class="mt-2 hidden items-start gap-2 text-sm text-[var(--color-error)]">
+    <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.25" /><path stroke-linecap="round" d="M8 4.75v4M8 11.25h.01" />
+    </svg>
+    <span data-error-text></span>
+  </p>
+</fieldset>
+
+<style is:global>
+  .choices { border: 0; padding: 0; min-width: 0; }
+  .choices-list { display: grid; gap: 0.75rem; }
+  .choices-chips .choices-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard);
+  }
+  .choices-chips .choice { align-items: center; padding: 0.5rem 0.875rem; }
+  .choice:hover { border-color: var(--color-text-muted); }
+  .choice-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .choice-mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.125rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-bg);
+    color: transparent;
+  }
+  .choices-chips .choice-mark { margin-top: 0; }
+  .choice-mark.is-radio { border-radius: 9999px; }
+  .choice-mark svg { width: 0.875rem; height: 0.875rem; }
+  .choice-text { display: flex; flex-direction: column; gap: 0.25rem; font-weight: var(--font-weight-regular); line-height: 1.4; }
+  .choice-text small { font-size: 0.875rem; font-weight: var(--font-weight-light); color: var(--color-text-muted); }
+  .choice:has(.choice-input:checked) { border-color: var(--color-primary); background-color: var(--color-surface); }
+  .choice:has(.choice-input:checked) .choice-mark { border-color: var(--color-primary); background-color: var(--color-primary); color: var(--color-on-primary); }
+  .choice:has(.choice-input:focus-visible) { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
+  .choices[aria-invalid='true'] .choice { border-color: var(--color-error); }
+  @media (prefers-reduced-motion: reduce) { .choice { transition: none; } }
+</style>

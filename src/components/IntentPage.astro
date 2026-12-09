@@ -1,0 +1,153 @@
+---
+// One SEO intent page (src/data/intentPages.ts), built from the home's visual system: the compact «fábrica viva»
+// hero (IntentHero) with WhatsApp first, problem, solution as the home's numbered grid, the dark process band,
+// related cases and pages as the home's service tiles, FAQ and the final CTA band. JSON-LD: BreadcrumbList,
+// FAQPage (same text as the rendered FAQ) and Service (same provider as /servicios).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import IntentHero from './hero/IntentHero.astro';
+import ServiceTiles from './hero/ServiceTiles.astro';
+import Watermark from './Watermark.astro';
+import Section from './Section.astro';
+import SectionHeader from './SectionHeader.astro';
+import Button from './Button.astro';
+import Faq from './Faq.astro';
+import CtaBand from './CtaBand.astro';
+import CaseCard from './CaseCard.astro';
+import { relatedCaseIds } from '../lib/relatedCases';
+import { getPublishedCases } from '../lib/cases';
+import { CONTACT, SITE_URL, schedulerLink } from '../data/site';
+import { PROCESS_STEPS } from '../data/process';
+import { SERVICES } from '../data/services';
+import { INTENT_PAGES, intentFaqJsonLd, type IntentPage } from '../data/intentPages';
+
+interface Props {
+  page: IntentPage;
+}
+const { page } = Astro.props;
+
+const pageUrl = new URL(`/${page.slug}/`, Astro.site).href;
+const whatsappUrl = `https://wa.me/${CONTACT.whatsapp.number}?text=${encodeURIComponent(page.whatsappMessage)}`;
+const steps = page.process.steps ?? PROCESS_STEPS;
+const briefHref = `/brief/?grupo=${page.briefGroup}`;
+const service = SERVICES.find((s) => s.slug === page.service);
+const related = page.related.map((slug) => INTENT_PAGES.find((p) => p.slug === slug)).filter((p): p is IntentPage => Boolean(p));
+
+const cases = await getPublishedCases();
+const caseById = new Map(cases.map((c) => [c.id, c]));
+const caseLite = cases.map((c) => ({ id: c.id, kind: c.data.kind, services: c.data.services }));
+// The page's own list (with its validated sentence) plus the cases of the same service.
+const relatedCases = relatedCaseIds(page, caseLite).map((id) => ({ entry: caseById.get(id)!, text: page.cases.items.find((i) => i.id === id)?.text }));
+// «Software a la medida» reads «software a la medida» mid-sentence; acronyms such as «ERP» stay as they are.
+const topic = /^\p{Lu}\p{Lu}/u.test(page.breadcrumb) ? page.breadcrumb : page.breadcrumb.charAt(0).toLowerCase() + page.breadcrumb.slice(1);
+
+const breadcrumb = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { name: 'Inicio', path: '/' },
+    { name: 'Servicios', path: '/servicios/' },
+    { name: page.breadcrumb, path: `/${page.slug}/` },
+  ].map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: new URL(item.path, Astro.site).href })),
+};
+const serviceJsonLd = {
+  '@type': 'Service',
+  name: page.serviceName,
+  serviceType: page.serviceName,
+  description: page.description,
+  url: pageUrl,
+  provider: { '@type': 'Organization', name: 'Pyramidev', legalName: 'Pyramidev Technologies, S.A. de C.V.', url: SITE_URL },
+  areaServed: { '@type': 'Country', name: 'México', identifier: 'MX' },
+};
+const ICON_BY_PAGE: Record<string, 'spec' | 'phone' | 'modules' | 'invoice' | 'printer'> = {
+  'desarrollo-de-software-a-la-medida': 'spec',
+  'desarrollo-de-aplicaciones-web-y-moviles': 'phone',
+  'erp-a-la-medida': 'modules',
+  'integracion-facturacion-cfdi': 'invoice',
+  'impresoras-termicas-y-etiquetas-qr': 'printer',
+};
+const relatedTiles = [
+  ...(service ? [{ title: service.title, text: 'En la página de servicios', href: `/servicios#${service.slug}`, icon: ICON_BY_PAGE[page.slug] ?? 'spec' }] : []),
+  ...related.map((p) => ({ title: p.serviceName, href: `/${p.slug}`, icon: ICON_BY_PAGE[p.slug] ?? 'spec' })),
+];
+---
+
+<BaseLayout title={page.title} description={page.description} structuredData={[breadcrumb, intentFaqJsonLd(page), serviceJsonLd]}>
+  <Header slot="header" overDark />
+
+  <IntentHero page={page} whatsappUrl={whatsappUrl} briefHref={briefHref} />
+
+  <Section size="xl">
+    <div class="grid gap-8 lg:grid-cols-3">
+      <div class="lg:col-span-1">
+        <h2 class="text-headline">{page.problem.title}</h2>
+      </div>
+      <div class="space-y-4 text-lg text-fg-muted lg:col-span-2">
+        {page.problem.paragraphs.map((text) => <p>{text}</p>)}
+      </div>
+    </div>
+  </Section>
+
+  <Section tone="surface" size="xl">
+    <SectionHeader title={page.solution.title} lead={page.solution.intro} />
+    <ol class="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+      {page.solution.items.map((item, i) => (
+        <li class="bg-canvas p-7">
+          <p class="text-[2rem] leading-none tracking-[-0.02em] text-brand" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+          <p class="mt-5 text-lg leading-[1.45]">{item}</p>
+        </li>
+      ))}
+      <li class="flex items-end bg-panel p-7">
+        <p class="text-fg-muted">{page.solution.proof}</p>
+      </li>
+    </ol>
+  </Section>
+
+  <Section tone="dark" size="xl">
+    <Watermark on="dark" class="-bottom-40 -left-40 hidden w-[36rem] opacity-[0.08] lg:block" />
+    <div class="relative">
+      <SectionHeader eyebrow="Proceso" title={page.process.title} lead={page.process.lead} tone="dark" />
+      <ol class="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li class="border-t border-[var(--pv-lilac-strong)] pt-5">
+            <p class="text-[2.5rem] leading-none tracking-[-0.02em] text-[var(--pv-blue-tint)]" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="mt-5 text-[1.375rem] leading-[1.3]">{s.title}</h3>
+            <p class="mt-3 text-[var(--pv-lilac)]">{s.text}</p>
+            {s.deliverable && (
+              <p data-deliverable class="mt-4 border-l-2 border-[var(--pv-blue-tint)] pl-3 text-sm text-white">
+                <span class="block text-xs font-medium uppercase tracking-[0.08em] text-[var(--pv-sky)]">Recibes</span>
+                {s.deliverable}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div class="mt-12">
+        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Button href={whatsappUrl} target="_blank" rel="noopener" class="w-full px-7 py-4 text-base sm:w-auto">Escríbenos por WhatsApp</Button>
+          <Button href={briefHref} variant="secondary-dark" class="w-full px-7 py-4 text-base sm:w-auto">Cuéntanos tu proyecto</Button>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  {relatedCases.length > 0 && (
+    <Section size="xl">
+      <SectionHeader eyebrow="Casos relacionados" title={page.cases.title} />
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {relatedCases.map((c) => <CaseCard entry={c.entry} text={c.text} />)}
+      </div>
+    </Section>
+  )}
+
+  <Faq items={page.faqs} title={`Preguntas sobre ${topic}`} />
+
+  <Section tone="surface" size="xl">
+    <h2 class="text-headline">También te puede interesar</h2>
+    <ServiceTiles items={relatedTiles} tone="light" class="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4" />
+  </Section>
+
+  <CtaBand title={page.cta.title} text={page.cta.text} primary="whatsapp" whatsappUrl={whatsappUrl} />
+
+  <Footer slot="footer" />
+</BaseLayout>

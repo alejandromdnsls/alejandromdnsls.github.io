@@ -1,0 +1,252 @@
+---
+// The «fábrica viva» isometric production line (idea → diseño → código → prueba → producción), shared by the
+// home hero and the intent pages: a floor grid, a rear return lane, a thick conveyor and one artifact per station
+// that pops up when the packet arrives (note, wireframe, three code lines, checklist that ticks green, live
+// dashboard), solid pill labels, and optionally the two solid status cards that follow the packet.
+// `highlight` marks one station (its pill turns brand blue and its artifact gets a blue outline).
+// Static by default: every artifact shown, every light on, the packet at Producción; motion is opt-in under
+// prefers-reduced-motion: no-preference, with one language: 12 s cycle, 300 ms pops, the brand easing.
+import { HERO_COPY } from '../../data/hero.mjs';
+import { CYCLE as T, P, RESET, arrive, createIso, motionOnly, n, win } from './iso';
+
+interface Props {
+  /** Classes of the <svg> (size and visibility per breakpoint). */
+  class?: string;
+  /** Show the two floating status cards (home). */
+  cards?: boolean;
+  /** Index of the station to highlight (0 Idea … 4 Producción). */
+  highlight?: number;
+}
+const { class: className = 'hf-art block h-auto w-full', cards = true, highlight } = Astro.props;
+const f = HERO_COPY.fabrica;
+const { ext, box, onFace, line, viewBox: frame } = createIso();
+
+const STEP = 68;
+const PZ = 6; // platform height
+const BZ = PZ + 3; // belt top
+const xs = [0, 1, 2, 3, 4].map((i) => i * STEP);
+const X1 = xs[4];
+
+// Floor slab with a subtle brand-blue grid, and the rear return lane.
+const FX0 = -46, FX1 = X1 + 46, FY0 = -52, FY1 = 38;
+let floor = box(FX0, FY0, -6, FX1 - FX0, FY1 - FY0, 6, 'k-fl');
+for (let gx = FX0 + 18; gx < FX1; gx += 18) floor += line(P(gx, FY0, 0), P(gx, FY1, 0), 'grid');
+for (let gy = FY0 + 18; gy < FY1; gy += 18) floor += line(P(FX0, gy, 0), P(FX1, gy, 0), 'grid');
+const lane = box(-38, -46, 0, X1 + 76, 8, 2.4, 'k-ln');
+const [r0, r1] = [P(X1 + 30, -42, 0), P(-30, -42, 0)];
+const back = [0, 1, 2]
+  .map((k) => `<g class="hf-back" style="--dx:${n(r1[0] - r0[0])}px;--dy:${n(r1[1] - r0[1])}px;--k:${k / 3};animation-delay:${-k * 2}s">${box(X1 + 28, -44.5, 2.4, 4, 4, 4, 'k-bk')}</g>`)
+  .join('');
+// One machine per station (decorated front face) on its platform.
+const objects = [
+  (x: number) => box(x - 7, -11, PZ, 14, 3, 16, 'k-ob') +
+    onFace(x - 7, -8, PZ + 16, '<circle cx="7" cy="6.5" r="3.4" class="ink-2"/><rect x="5.6" y="10.4" width="2.8" height="2.4" rx=".4" class="ink"/>'),
+  (x: number) => box(x - 11, -11, PZ, 22, 3, 15, 'k-ob') +
+    onFace(x - 11, -8, PZ + 15, '<rect x="2" y="2" width="18" height="2.4" rx=".4" class="ink"/><rect x="2" y="6" width="7" height="7" rx=".5" class="ink-2"/><rect x="11" y="6.4" width="7" height="1.3" class="ink-3"/><rect x="11" y="9" width="5" height="1.3" class="ink-3"/>'),
+  (x: number) => box(x - 2, -9.5, PZ, 4, 2, 4, 'k-st') + box(x - 11, -11, PZ + 4, 22, 2, 13, 'k-sc') +
+    onFace(x - 11, -9, PZ + 17, '<rect x="2" y="2.4" width="9" height="1.3" class="code-a"/><rect x="4" y="5" width="12" height="1.3" class="code-b"/><rect x="4" y="7.6" width="7" height="1.3" class="code-a"/>'),
+  (x: number) => box(x - 11, -11, PZ, 22, 3, 15, 'k-ob') +
+    onFace(x - 11, -8, PZ + 15, [0, 1, 2].map((r) => `<rect x="2.4" y="${2.4 + r * 4}" width="2.8" height="2.8" rx=".5" class="ok-box"/><rect x="7" y="${3.2 + r * 4}" width="${[11, 9, 12][r]}" height="1.3" class="ink-3"/>`).join('')),
+  (x: number) => box(x - 8, -12, PZ, 16, 9, 22, 'k-rk') +
+    onFace(x - 8, -3, PZ + 22, [0, 1, 2, 3].map((r) => `<rect x="2" y="${2 + r * 5}" width="12" height="3.6" rx=".4" class="unit"/><circle cx="11.6" cy="${3.8 + r * 5}" r=".8" class="unit-led"/>`).join('')),
+];
+const stations = xs.map((x, i) => `<g class="hf-mod" style="--i:${i}">${box(x - 16, -14, 0, 32, 28, PZ, 'k-pl')}${objects[i](x)}</g>`).join('');
+
+// Conveyor: legs, a thick belt with rails, moving dashes and the packet.
+const legs = xs.slice(0, 4).map((x) => box(x + STEP / 2 - 2.5, 5, 0, 5, 5, PZ, 'k-lg')).join('');
+const belt = box(-38, 2, PZ, X1 + 76, 12, 3, 'k-bt') + box(-38, 2, BZ, X1 + 76, 1.4, 1.2, 'k-rl') + box(-38, 12.6, BZ, X1 + 76, 1.4, 1.2, 'k-rl');
+const dashes = line(P(-34, 8, BZ), P(X1 + 34, 8, BZ), 'belt-dash hf-belt');
+const [t0, t1] = [P(0, 0, 0), P(X1, 0, 0)];
+const packet = `<g class="hf-pkt" style="--tx:${n(t1[0] - t0[0])}px;--ty:${n(t1[1] - t0[1])}px">${box(-4, 4, BZ, 8, 8, 7, 'k-pk')}</g>`;
+
+// Artifacts: flat cards above each station, tethered to its machine; each pops up when the packet arrives.
+const CW = 56, CH = 38;
+const artifactBody = [
+  // Idea: a note with a light bulb.
+  `<rect width="${CW}" height="${CH}" rx="3" class="card note"/><circle cx="12" cy="14" r="5" class="ink-2"/><rect x="9.6" y="20" width="4.8" height="3.2" rx=".8" class="ink"/><rect x="22" y="10" width="26" height="3" rx="1" class="ink-4"/><rect x="22" y="17" width="20" height="3" rx="1" class="ink-4"/><rect x="8" y="28" width="34" height="3" rx="1" class="ink-4"/>`,
+  // Diseño: a wireframe.
+  `<rect width="${CW}" height="${CH}" rx="3" class="card"/><rect x="5" y="5" width="46" height="5" rx="1" class="ink"/><rect x="5" y="14" width="18" height="18" rx="1.5" class="wire"/><rect x="27" y="15" width="24" height="3" rx="1" class="ink-3"/><rect x="27" y="21" width="17" height="3" rx="1" class="ink-3"/><rect x="27" y="27" width="21" height="3" rx="1" class="ink-3"/>`,
+  // Código: three lines of code.
+  `<rect width="${CW}" height="${CH}" rx="3" class="card dark"/><rect x="6" y="9" width="22" height="3.4" rx="1" class="code-a"/><rect x="11" y="17" width="30" height="3.4" rx="1" class="code-b"/><rect x="11" y="25" width="18" height="3.4" rx="1" class="code-a"/><rect x="31" y="24.4" width="1.4" height="4.6" class="code-b"/>`,
+  // Prueba: a checklist whose checks tick green.
+  `<rect width="${CW}" height="${CH}" rx="3" class="card"/>` +
+    [0, 1, 2].map((j) => `<circle cx="10" cy="${9 + j * 10}" r="3.6" class="tick-off"/><g class="hf-tick" data-j="${j}"><circle cx="10" cy="${9 + j * 10}" r="3.6" class="tick-on"/><path d="M8.2 ${9 + j * 10}l1.3 1.3 2.4-2.6" class="tick-mark"/></g><rect x="17" y="${7.5 + j * 10}" width="${[30, 24, 28][j]}" height="3" rx="1" class="ink-3"/>`).join(''),
+  // Producción: a small live dashboard.
+  `<rect width="${CW}" height="${CH}" rx="3" class="card"/><circle cx="8" cy="8" r="2.2" class="live-dot"/><text x="13" y="10.2" class="card-text">${f.live}</text><path d="M6 31H50" class="axis"/><polyline points="6,28 13,25 20,27 27,20 34,22 41,15 50,12" class="live-line hf-live"/>`,
+];
+const ids = ['idea', 'diseno', 'codigo', 'prueba', 'produccion'];
+const artifacts = xs
+  .map((x, i) => {
+    const [cx] = P(x, -10, 0);
+    const top = P(x, -10, PZ + 24)[1] - 6 - CH;
+    const anchor = P(x, -9.5, PZ + [16, 15, 17, 15, 22][i]);
+    ext.push([cx - CW / 2, top], [cx + CW / 2, top + CH]);
+    return line([cx, top + CH], anchor, 'tether') +
+      `<g class="hf-pop${i === highlight ? ' is-on' : ''}" data-i="${i}" data-artifact="${ids[i]}"><g transform="translate(${n(cx - CW / 2)} ${n(top)})">${artifactBody[i]}</g></g>`;
+  })
+  .join('');
+
+// Labels: a solid pill under each station's front corner, with the station's status light.
+const pills = xs
+  .map((x, i) => {
+    const [px, py0] = P(x + 16, 14, 0);
+    const py = py0 + 12;
+    const label = f.stations[i];
+    const w = 17 + label.length * 4.3;
+    ext.push([px - w / 2, py - 7], [px + w / 2, py + 7]);
+    return `<g transform="translate(${n(px)} ${n(py)})"${i === highlight ? ' class="is-on"' : ''}><rect x="${n(-w / 2)}" y="-6.5" width="${n(w)}" height="13" rx="3" class="pill"/><circle cx="${n(-w / 2 + 7)}" cy="0" r="2.3" class="led-off"/><circle cx="${n(-w / 2 + 7)}" cy="0" r="2.3" class="led-on hf-led" data-i="${i}"/><text x="${n(-w / 2 + 12.5)}" y="2.7" class="pill-text">${label}</text></g>`;
+  })
+  .join('');
+
+const viewBox = frame(4);
+const svgBody = floor + lane + back + stations + legs + belt + dashes + packet + artifacts + pills;
+
+let kf = '';
+let anim = '';
+for (let i = 0; i < 5; i++) {
+  const s = arrive(i);
+  kf += `@keyframes hf-pop-${i}{0%,${s}%{opacity:0;transform:translateY(6px)}${s + 2.5}%,${RESET}%{opacity:1;transform:none}100%{opacity:0;transform:none}}`;
+  kf += win(`hf-led-${i}`, s, RESET);
+  kf += win(`hf-stage-${i}`, s, i < 4 ? arrive(i + 1) : 100);
+  anim += `.hf-art .hf-pop[data-i="${i}"]{animation:hf-pop-${i} ${T}s cubic-bezier(0.2,0,0,1) infinite}`;
+  anim += `.hf-art .hf-led[data-i="${i}"]{animation:hf-led-${i} ${T}s steps(1,end) infinite}`;
+  anim += `.hf-stage[data-i="${i}"]{animation:hf-stage-${i} ${T}s steps(1,end) infinite}`;
+}
+// «Pruebas en verde» only once the last check has ticked.
+[[0, 70], [70, 80], [80, 100]].forEach(([s, e], i) => {
+  kf += win(`hf-status-${i}`, s, e);
+  anim += `.hf-status[data-i="${i}"]{animation:hf-status-${i} ${T}s steps(1,end) infinite}`;
+});
+[0, 1, 2].forEach((j) => {
+  kf += win(`hf-tick-${j}`, arrive(3) + 3 + j * 3, RESET);
+  anim += `.hf-art .hf-tick[data-j="${j}"]{animation:hf-tick-${j} ${T}s steps(1,end) infinite}`;
+});
+const motionCss = kf + motionOnly(anim);
+---
+
+<div class="hf-stage-wrap">
+  <svg class={className} viewBox={viewBox} role="img" aria-label={f.art} set:html={svgBody} />
+  {cards && (
+    <>
+      <div data-status-card class="hf-card hf-card-a" aria-hidden="true"><p class="hf-card-label">{f.stageLabel}</p><div class="hf-card-stack">{f.stations.map((s, i) => <span class="hf-stage" data-i={i}>{s}</span>)}</div></div>
+      <div data-status-card class="hf-card hf-card-b" aria-hidden="true"><p class="hf-card-label">{f.statusLabel}</p><div class="hf-card-stack">{f.status.map((s, i) => <span class="hf-status" data-i={i}>{s}</span>)}</div></div>
+    </>
+  )}
+  <style is:inline set:html={motionCss}></style>
+</div>
+
+<style is:global>
+  .hf-stage-wrap { position: relative; }
+  .hf-card {
+    position: absolute;
+    z-index: 1;
+    min-width: 11.5rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--pv-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--pv-white);
+    color: var(--pv-ink);
+    box-shadow: var(--shadow-md);
+  }
+  .hf-card-a { top: 2%; right: -1rem; }
+  .hf-card-b { bottom: 6%; left: 0; }
+  .hf-card-label { font-size: 0.6875rem; font-weight: var(--font-weight-medium); letter-spacing: 0.08em; text-transform: uppercase; color: var(--pv-slate); }
+  .hf-card-stack { display: grid; margin-top: 0.125rem; }
+  .hf-card-stack > span { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9375rem; font-weight: var(--font-weight-medium); white-space: nowrap; }
+  .hf-card-stack > span::before { content: ''; width: 8px; height: 8px; flex-shrink: 0; border-radius: 9999px; background-color: var(--pv-blue); }
+  .hf-card-b .hf-card-stack > span::before { background-color: var(--color-success); }
+  .hf-card-b .hf-status[data-i="0"]::before { background-color: var(--pv-slate-strong); }
+  /* Static state: the last stage and status. */
+  .hf-stage:not([data-i="4"]), .hf-status:not([data-i="2"]) { opacity: 0; }
+
+  /* Materials: light from the upper left, top lightest. */
+  .hf-art .k-fl.t { fill: color-mix(in srgb, var(--pv-blue) 16%, transparent); stroke: color-mix(in srgb, var(--pv-sky) 35%, transparent); stroke-width: 0.6; }
+  .hf-art .k-fl.l { fill: color-mix(in srgb, var(--pv-blue-tint) 28%, transparent); }
+  .hf-art .k-fl.r { fill: color-mix(in srgb, var(--pv-blue) 34%, transparent); }
+  .hf-art .grid { stroke: color-mix(in srgb, var(--pv-blue-tint) 26%, transparent); stroke-width: 0.45; }
+  .hf-art .k-ln.t { fill: var(--pv-ink-line); }
+  .hf-art .k-ln.l, .hf-art .k-ln.r { fill: var(--pv-ink-raised); }
+  .hf-art .k-bk.t { fill: var(--pv-sky); }
+  .hf-art .k-bk.l, .hf-art .k-bk.r { fill: var(--pv-blue-tint); }
+  .hf-art .k-pl.t { fill: var(--pv-mist); }
+  .hf-art .k-pl.l { fill: var(--pv-line); }
+  .hf-art .k-pl.r { fill: color-mix(in srgb, var(--pv-sky) 80%, var(--pv-blue-tint)); }
+  .hf-art :is(.k-ob, .k-sc, .k-rk).l { fill: var(--pv-white); }
+  .hf-art :is(.k-ob, .k-sc, .k-rk).t { fill: var(--pv-mist); }
+  .hf-art :is(.k-ob, .k-sc, .k-rk).r { fill: var(--pv-sky); }
+  .hf-art .k-sc.l { fill: var(--pv-ink); }
+  .hf-art .k-rk.l { fill: var(--pv-navy); }
+  .hf-art .k-st.t, .hf-art .k-st.l, .hf-art .k-lg.t, .hf-art .k-lg.l { fill: var(--pv-lilac-strong); }
+  .hf-art .k-st.r, .hf-art .k-lg.r { fill: var(--pv-ink-line); }
+  .hf-art .k-bt.t { fill: var(--pv-navy); }
+  .hf-art .k-bt.l { fill: var(--pv-ink-line); }
+  .hf-art .k-bt.r { fill: var(--pv-ink-raised); }
+  .hf-art .k-rl.t { fill: var(--pv-sky); }
+  .hf-art .k-rl.l, .hf-art .k-rl.r { fill: var(--pv-blue-tint); }
+  .hf-art .k-pk.t { fill: var(--pv-blue-tint-hover); }
+  .hf-art .k-pk.l { fill: var(--pv-blue); }
+  .hf-art .k-pk.r { fill: var(--pv-blue-strong); }
+  .hf-art .ink { fill: var(--pv-navy); }
+  .hf-art .ink-2 { fill: var(--pv-blue); }
+  .hf-art .ink-3 { fill: var(--pv-lilac); }
+  .hf-art .ink-4 { fill: color-mix(in srgb, var(--pv-navy) 45%, transparent); }
+  .hf-art .code-a { fill: var(--pv-blue-tint); }
+  .hf-art .code-b { fill: var(--pv-sky); }
+  .hf-art .ok-box { fill: var(--color-success); }
+  .hf-art .unit { fill: var(--pv-ink-raised); }
+  .hf-art .unit-led { fill: var(--pv-sky); }
+  .hf-art .belt-dash { stroke: var(--pv-sky); stroke-width: 1.5; stroke-dasharray: 4 6; stroke-linecap: round; }
+  .hf-art .card { fill: var(--pv-white); stroke: var(--pv-sky); stroke-width: 0.8; }
+  .hf-art .card.note { fill: var(--pv-sky); stroke: none; }
+  .hf-art .card.dark { fill: var(--pv-ink); stroke: var(--pv-blue-tint); }
+  .hf-art .wire { fill: none; stroke: var(--pv-blue); stroke-width: 1; stroke-dasharray: 2 1.5; }
+  .hf-art .tick-off { fill: none; stroke: var(--pv-lilac); stroke-width: 1; }
+  .hf-art .tick-on { fill: var(--color-success); }
+  .hf-art .tick-mark { fill: none; stroke: var(--pv-white); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+  .hf-art .live-dot { fill: var(--color-success); }
+  .hf-art .card-text { fill: var(--pv-ink); font-size: 6.5px; font-weight: var(--font-weight-medium); }
+  .hf-art .axis { stroke: var(--pv-line); stroke-width: 0.8; }
+  .hf-art .live-line { fill: none; stroke: var(--pv-blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 60 0; }
+  .hf-art .tether { stroke: color-mix(in srgb, var(--pv-sky) 55%, transparent); stroke-width: 0.7; stroke-dasharray: 1.5 1.5; }
+  .hf-art .pill { fill: var(--pv-white); }
+  .hf-art .pill-text { fill: var(--pv-ink); font-size: 7.5px; font-weight: var(--font-weight-medium); }
+  .hf-art .led-off { fill: var(--pv-slate-strong); }
+  .hf-art .led-on { fill: var(--color-success); }
+  /* Static state: the packet waits at Producción, the return dots are spread along their lane. */
+  .hf-pkt { transform: translate(var(--tx), var(--ty)); }
+  .hf-back { transform: translate(calc(var(--dx) * var(--k)), calc(var(--dy) * var(--k))); }
+  /* Highlighted station (intent pages): brand-blue pill, blue outline on its artifact. */
+  .hf-art .is-on .pill { fill: var(--pv-blue); }
+  .hf-art .is-on .pill-text { fill: var(--pv-white); }
+  .hf-art .hf-pop.is-on .card { stroke: var(--pv-blue-tint); stroke-width: 1.6; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Modules settle in (opacity plus 8px) as the scene enters the viewport; on a desktop first screen it
+       is already fully in, so the scene starts assembled. */
+    @supports (animation-timeline: view()) {
+      .hf-art { view-timeline: --hf-art block; }
+      .hf-mod { animation: hf-assemble linear both; }
+      /* Separate rule: the minifier must not fold the timeline into the shorthand (invalid there). */
+      .hf-art .hf-mod {
+        animation-timeline: --hf-art;
+        animation-range: entry calc(var(--i) * 12%) entry calc(40% + var(--i) * 12%);
+      }
+    }
+    .hf-belt { animation: hf-belt 1.2s linear infinite; }
+    .hf-pkt { animation: hf-flow 12s linear infinite; }
+    .hf-back { animation: hf-back 6s linear infinite; }
+    .hf-art .hf-live { stroke-dasharray: 60 60; animation: hf-live 2.4s linear infinite; }
+  }
+  @keyframes hf-assemble { from { opacity: 0; transform: translateY(-8px); } }
+  @keyframes hf-belt { to { stroke-dashoffset: -10; } }
+  @keyframes hf-live { from { stroke-dashoffset: 60; } to { stroke-dashoffset: -60; } }
+  /* The packet rides from Idea (0 s) to Producción (9.6 s), waits, and fades before the next run. */
+  @keyframes hf-flow {
+    0% { opacity: 0; transform: translate(0, 0); }
+    3% { opacity: 1; }
+    80% { transform: translate(var(--tx), var(--ty)); }
+    92% { opacity: 1; transform: translate(var(--tx), var(--ty)); }
+    97%, 100% { opacity: 0; transform: translate(var(--tx), var(--ty)); }
+  }
+  @keyframes hf-back { from { transform: translate(0, 0); } to { transform: translate(var(--dx), var(--dy)); } }
+</style>

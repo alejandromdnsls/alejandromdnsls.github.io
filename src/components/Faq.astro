@@ -3,6 +3,15 @@ import Section from './Section.astro';
 import SectionHeader from './SectionHeader.astro';
 import { FAQ } from '../data/faq';
 
+interface Props {
+  /** Questions and answers; the home FAQ by default. */
+  items?: { question: string; answer: string }[];
+  title?: string;
+  /** Link under the title to the full FAQ page (the home uses it). */
+  moreHref?: string;
+}
+const { items = FAQ, title = 'Lo que nos preguntan antes de empezar', moreHref } = Astro.props;
+
 // Native <details>: works without JavaScript and with the keyboard. The same text feeds the
 // FAQPage JSON-LD (faqPageJsonLd), so both always match.
 ---
@@ -10,10 +19,13 @@ import { FAQ } from '../data/faq';
 <Section id="preguntas-frecuentes">
   <div class="grid gap-10 lg:grid-cols-3">
     <div class="lg:col-span-1">
-      <SectionHeader eyebrow="Preguntas frecuentes" title="Lo que nos preguntan antes de empezar" />
+      <SectionHeader eyebrow="Preguntas frecuentes" title={title} />
+      {moreHref && (
+        <p class="mt-6"><a href={moreHref} class="inline-flex min-h-11 items-center text-sm font-medium text-link-base underline underline-offset-4 hover:text-link-hover">Ver todas las preguntas por tema</a></p>
+      )}
     </div>
     <div class="divide-y divide-line border-y border-line lg:col-span-2">
-      {FAQ.map((item) => (
+      {items.map((item) => (
         <details class="faq-item group">
           <summary class="flex min-h-11 cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg text-fg [&::-webkit-details-marker]:hidden">
             <span data-faq-question>{item.question}</span>

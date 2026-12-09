@@ -1,0 +1,69 @@
+---
+// Service tiles of the home hero, reusable: accent line on top, a two-colour icon, title, optional text and an
+// arrow affordance. `tone="dark"` sits on the always-dark band; `tone="light"` follows the page theme.
+interface Tile {
+  title: string;
+  text?: string;
+  href: string;
+  icon: keyof typeof ICONS;
+}
+interface Props {
+  items: Tile[];
+  tone?: 'dark' | 'light';
+  class?: string;
+}
+const ICONS = {
+  spec: ['M6 3h12v18H6z', 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3'],
+  phone: ['M7 2h10v20H7z', 'M8 2h8a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm3 16h2'],
+  invoice: ['M6 3h8l4 4v14H6z', 'M6 3h8l4 4v14H6zM9 13l2 2 4-4'],
+  printer: ['M6 13h12v8H6z', 'M7 9V4h10v5M7 16H4v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5h-3M7 13h10v8H7z'],
+  modules: ['M4 4h7v7H4z', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+  case: ['M4 7h16v13H4z', 'M4 7h16v13H4zM9 7V4h6v3M4 12h16'],
+} as const;
+const { items, tone = 'dark', class: className = 'mt-8 grid grid-cols-2 gap-3 lg:mt-10 lg:grid-cols-4' } = Astro.props;
+---
+
+<ul class:list={[className, tone === 'light' && 'hf-tiles-light']}>
+  {items.map((tile) => (
+    <li>
+      <a href={tile.href} class="hf-tile">
+        <svg class="hf-tile-icon" viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[tile.icon][0]} class="fill" /><path d={ICONS[tile.icon][1]} class="stroke" /></svg>
+        <span class="hf-tile-title mt-3 block text-base leading-snug text-white">{tile.title}</span>
+        {tile.text && <span class="hf-tile-text mt-1 block text-sm leading-snug text-[var(--pv-lilac)]">{tile.text}</span>}
+        <svg class="hf-tile-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" /></svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style is:global>
+  /* Service tiles: accent line on top, two-colour icon, arrow affordance. */
+  .hf-tile {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    padding: 1.125rem 1rem 2.5rem;
+    border: 1px solid var(--pv-ink-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--pv-ink-raised);
+    transition: border-color var(--duration-base) var(--ease-standard);
+  }
+  .hf-tile::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 2px; background-color: var(--pv-blue-tint); }
+  .hf-tile:hover, .hf-tile:focus-visible { border-color: var(--pv-blue-tint); }
+  .hf-tile-icon { width: 2rem; height: 2rem; }
+  .hf-tile-icon .fill { fill: color-mix(in srgb, var(--pv-blue-tint) 35%, transparent); }
+  .hf-tile-icon .stroke { fill: none; stroke: var(--pv-sky); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .hf-tile-arrow { position: absolute; right: 1rem; bottom: 0.875rem; width: 1.125rem; height: 1.125rem; fill: none; stroke: var(--pv-blue-tint); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--duration-base) var(--ease-standard); }
+  .hf-tile:is(:hover, :focus-visible) .hf-tile-arrow { transform: translateX(2px); }
+
+  /* Light tone: the same tile on the page theme (sections of the intent pages). */
+  .hf-tiles-light .hf-tile { border-color: var(--color-border); background-color: var(--color-bg); }
+  .hf-tiles-light .hf-tile::before { background-color: var(--color-link); }
+  .hf-tiles-light .hf-tile:is(:hover, :focus-visible) { border-color: var(--color-link); }
+  .hf-tiles-light .hf-tile-title { color: var(--color-text); }
+  .hf-tiles-light .hf-tile-text { color: var(--color-text-muted); }
+  .hf-tiles-light .hf-tile-icon .fill { fill: color-mix(in srgb, var(--color-link) 16%, transparent); }
+  .hf-tiles-light .hf-tile-icon .stroke { stroke: var(--color-link); }
+  .hf-tiles-light .hf-tile-arrow { stroke: var(--color-link); }
+</style>
