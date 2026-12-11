@@ -69,8 +69,8 @@ const link = 'text-sm text-[var(--pv-lilac)] transition-colors duration-150 hove
         <h2 class="text-xs font-medium uppercase tracking-[0.08em] text-[var(--pv-sky)]">Contacto</h2>
         <ul class="mt-4 space-y-2">
           <li><a class={link} href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-          <li><a class={link} href={`tel:${CONTACT.phone.tel}`}>{CONTACT.phone.display}</a></li>
-          <li><a class={link} href={WHATSAPP_URL} target="_blank" rel="noopener">WhatsApp: {CONTACT.whatsapp.display}</a></li>
+          <li><a class={link} href={`tel:${CONTACT.phone.tel}`} data-track="call_click" data-track-location="footer">{CONTACT.phone.display}</a></li>
+          <li><a class={link} href={WHATSAPP_URL} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="footer">WhatsApp: {CONTACT.whatsapp.display}</a></li>
           <li class="text-sm text-[var(--pv-lilac)]">{CONTACT.location}</li>
         </ul>
       </div>

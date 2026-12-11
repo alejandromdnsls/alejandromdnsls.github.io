@@ -33,6 +33,7 @@
 - [ERP a la medida](https://www.pyramidev.com.mx/erp-a-la-medida): cotizaciones, inventario, compras y cobranza en un solo sistema, por módulos; cuándo conviene un ERP comercial.
 - [Integración de facturación electrónica CFDI](https://www.pyramidev.com.mx/integracion-facturacion-cfdi): conexión con un PAC, factura global, autofacturación y conciliación de cobros.
 - [Impresoras térmicas y etiquetas con QR](https://www.pyramidev.com.mx/impresoras-termicas-y-etiquetas-qr): suministro, instalación y consumibles; línea de venta de equipo, separada del desarrollo.
+- [Páginas web y landing pages](https://www.pyramidev.com.mx/paginas-web-y-landing-pages): paquetes de sitio web con precio publicado, desde Landing Express; dominio y hosting a nombre del cliente.
 
 ## Productos y casos
 

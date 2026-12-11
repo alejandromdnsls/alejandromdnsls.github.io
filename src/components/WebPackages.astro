@@ -1,0 +1,67 @@
+---
+// Website packages of /paginas-web-y-landing-pages, rendered from the catalog (src/data/web-packages.json, a copy of
+// templates/data/web-packages.json). No price is typed here: the «desde» price is the cheapest package and every
+// amount is formatted from the catalog. Same visual system as the intent pages' numbered grid.
+import Section from './Section.astro';
+import SectionHeader from './SectionHeader.astro';
+import { WEB_PACKAGES, fromPriceLabel, mxn0, packagesByPrice } from '../data/webPackages.mjs';
+
+const WRITES_TEXTS = 'redacción de los textos de las páginas incluidas';
+const SETS_UP_GBP = 'configuración de Google Business Profile';
+const weeks = (n: number) => `${n} ${n === 1 ? 'semana estimada' : 'semanas estimadas'}`;
+const rounds = (n: number) => (n === 1 ? 'Una ronda de cambios' : `${n} rondas de cambios`);
+const languages = (n: number) => (n === 1 ? 'En un idioma' : `En ${n} idiomas`);
+
+const packages = packagesByPrice().map((p) => ({
+  id: p.id,
+  name: p.name,
+  price: mxn0(p.price),
+  lines: [
+    p.pages.charAt(0).toUpperCase() + p.pages.slice(1),
+    languages(p.languages),
+    `Formulario de ${p.form}`,
+    rounds(p.design_rounds),
+    `Entrega: ${p.delivery_label ?? weeks(p.delivery_weeks_estimate)}`,
+  ],
+  content: p.includes.includes(WRITES_TEXTS) ? 'Redactamos los textos por ti.' : 'Tú entregas los textos y las fotos.',
+  gbp: p.includes.includes(SETS_UP_GBP) ? 'Configuramos tu perfil de Google Business Profile.' : null,
+  excludes: p.excludes ?? [],
+}));
+---
+
+<Section size="xl" id="paquetes" data-web-packages>
+  <SectionHeader eyebrow="Paquetes" title={fromPriceLabel()} lead={`${WEB_PACKAGES.billing} Elige según cuánto contenido tienes listo y cuántas páginas necesitas.`} />
+  <ol class="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    {packages.map((p) => (
+      <li class="flex flex-col bg-canvas p-7" data-package={p.id}>
+        <h3 class="text-[1.375rem] leading-[1.3]">{p.name}</h3>
+        <p class="mt-4"><span class="text-[2rem] leading-none tracking-[-0.02em] text-brand" data-price>{p.price}</span> <span class="text-sm text-fg-muted">MXN + IVA</span></p>
+        <ul class="mt-5 space-y-2 text-fg-muted">
+          {p.lines.map((l) => <li>{l}</li>)}
+          <li class="text-fg">{p.content}</li>
+          {p.gbp && <li class="text-fg">{p.gbp}</li>}
+        </ul>
+        {p.excludes.length > 0 && (
+          <p class="mt-5 border-l-2 border-line pl-3 text-sm text-fg-muted" data-excludes>
+            No incluye: {p.excludes.join(' ni ')}.
+          </p>
+        )}
+      </li>
+    ))}
+  </ol>
+  <p class="mt-6 max-w-3xl text-fg-muted">El dominio y el hosting quedan a tu nombre: los contratas y pagas directamente a cada proveedor, y nosotros los configuramos. En el paquete más económico, el hosting va en un plan gratuito.</p>
+
+  <h3 class="mt-16 text-[1.375rem] leading-[1.3]">Extras</h3>
+  <div class="mt-6 overflow-x-auto rounded-lg border border-line">
+    <table class="w-full text-left">
+      <thead class="bg-panel text-sm">
+        <tr><th scope="col" class="p-3 font-medium">Extra</th><th scope="col" class="p-3 text-right font-medium">Precio (más IVA)</th></tr>
+      </thead>
+      <tbody>
+        {WEB_PACKAGES.extras.map((e) => (
+          <tr class="border-t border-line"><td class="p-3">{e.name}</td><td class:list={['p-3 text-right', e.price_label.startsWith('$') && 'whitespace-nowrap']}>{e.price_label}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</Section>

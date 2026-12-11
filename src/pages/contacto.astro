@@ -91,6 +91,8 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
               target="_blank"
               rel="noopener"
               data-send-wa
+              data-track="whatsapp_click"
+              data-track-location="contact_form"
               hidden
               class="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-5 py-3 text-sm font-medium text-on-brand transition-colors duration-200 hover:bg-brand-hover"
             >Enviar por WhatsApp</a>
@@ -122,11 +124,11 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
             </div>
             <div>
               <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Teléfono</dt>
-              <dd class="mt-1"><a href={`tel:${CONTACT.phone.tel}`} class="text-link-base underline underline-offset-4 hover:text-link-hover">{CONTACT.phone.display}</a></dd>
+              <dd class="mt-1"><a href={`tel:${CONTACT.phone.tel}`} data-track="call_click" data-track-location="contact_page" class="text-link-base underline underline-offset-4 hover:text-link-hover">{CONTACT.phone.display}</a></dd>
             </div>
             <div>
               <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">WhatsApp</dt>
-              <dd class="mt-1"><a href={WHATSAPP_URL} target="_blank" rel="noopener" class="text-link-base underline underline-offset-4 hover:text-link-hover">{CONTACT.whatsapp.display}</a></dd>
+              <dd class="mt-1"><a href={WHATSAPP_URL} target="_blank" rel="noopener" data-track="whatsapp_click" data-track-location="contact_page" class="text-link-base underline underline-offset-4 hover:text-link-hover">{CONTACT.whatsapp.display}</a></dd>
             </div>
             <div>
               <dt class="text-xs font-medium uppercase tracking-[0.08em] text-fg-muted">Ubicación</dt>

@@ -31,13 +31,13 @@ const {
     <div class="flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
       {primary === 'whatsapp' ? (
         <>
-          <Button href={whatsappUrl} target="_blank" rel="noopener" variant="inverse" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
-          <Button {...schedulerLink} variant="outline-white" class="px-7 py-4 text-base">{label}</Button>
+          <Button href={whatsappUrl} target="_blank" rel="noopener" track="whatsapp_click" trackLocation="cta_band" variant="inverse" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
+          <Button {...schedulerLink} track="schedule_click" trackLocation="cta_band" variant="outline-white" class="px-7 py-4 text-base">{label}</Button>
         </>
       ) : (
         <>
-          <Button {...schedulerLink} variant="inverse" class="px-7 py-4 text-base">{label}</Button>
-          <Button href={whatsappUrl} target="_blank" rel="noopener" variant="outline-white" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
+          <Button {...schedulerLink} track="schedule_click" trackLocation="cta_band" variant="inverse" class="px-7 py-4 text-base">{label}</Button>
+          <Button href={whatsappUrl} target="_blank" rel="noopener" track="whatsapp_click" trackLocation="cta_band" variant="outline-white" class="px-7 py-4 text-base">Escríbenos por WhatsApp</Button>
         </>
       )}
     </div>
@@ -48,7 +48,7 @@ const {
   </p>
   <ul class="mt-12 flex flex-col gap-3 border-t border-white pt-6 text-sm text-white sm:flex-row sm:flex-wrap sm:gap-x-10">
     <li><a class="underline-offset-4 hover:underline" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
-    <li><a class="underline-offset-4 hover:underline" href={`tel:${CONTACT.phone.tel}`}>{CONTACT.phone.display}</a></li>
+    <li><a class="underline-offset-4 hover:underline" href={`tel:${CONTACT.phone.tel}`} data-track="call_click" data-track-location="cta_band">{CONTACT.phone.display}</a></li>
     <li>{CONTACT.location}</li>
   </ul>
 </Section>

@@ -1,9 +1,9 @@
 // Site legal kit checks (templates/legal/sitios/ of the workspace). Run from web/: `npm test`
 // (it builds first). The analytics case builds a scratch copy of the site with a fictitious
-// Cloudflare token in the system temp directory, so the real config is never touched.
+// Cloudflare token passed as PUBLIC_ANALYTICS_* build variables, in the system temp directory.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,11 +152,12 @@ describe('build with an analytics token (scratch copy)', () => {
       filter: (src) => !/[\\/](node_modules|dist|\.astro)$/.test(src),
     });
     symlinkSync(join(webRoot, 'node_modules'), join(scratch, 'node_modules'), 'dir');
-    const sitePath = join(scratch, 'src', 'data', 'site.ts');
-    const site = readFileSync(sitePath, 'utf8');
-    assert.ok(site.includes("cloudflareToken: ''"), 'site.ts no longer has an empty cloudflareToken');
-    writeFileSync(sitePath, site.replace("cloudflareToken: ''", `cloudflareToken: '${TOKEN}'`));
-    execFileSync(process.execPath, [join(webRoot, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'], { cwd: scratch, stdio: 'pipe' });
+    // The token comes only from the build environment (site.ts reads PUBLIC_ANALYTICS_*).
+    execFileSync(process.execPath, [join(webRoot, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'], {
+      cwd: scratch,
+      stdio: 'pipe',
+      env: { ...process.env, PUBLIC_ANALYTICS_PROVIDER: 'cloudflare', PUBLIC_ANALYTICS_SITE_ID: TOKEN },
+    });
     dist = join(scratch, 'dist');
   });
   after(() => {

@@ -9,7 +9,7 @@
  * changes the cookie policy and the privacy notice, so bump both versions with it.
  */
 
-export const PRIVACY_NOTICE = { version: '0.2.0', updated: '9 de diciembre de 2026' } as const;
+export const PRIVACY_NOTICE = { version: '0.3.0', updated: '10 de diciembre de 2026' } as const;
 export const COOKIE_POLICY = { version: '0.1.0', updated: '5 de noviembre de 2026' } as const;
 export const TERMS = { version: '0.1.0', updated: '5 de noviembre de 2026' } as const;
 

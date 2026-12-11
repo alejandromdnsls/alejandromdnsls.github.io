@@ -40,7 +40,8 @@ One module for contact data and integration hooks. Contact details and the Whats
 - `SAME_AS` (TODO(config)): company profiles for the `sameAs` of the Organization JSON-LD; empty entries are skipped.
 - `INDEXNOW_KEY` (TODO(config)): when set, the build publishes `/<key>.txt` (`src/pages/[indexnow].txt.ts`). Steps in `docs/visibilidad-ia.md`.
 - `SITE_SCORES` / `PAGESPEED_TARGET`: Lighthouse scores and date shown in «Este sitio es la prueba» (home). Real measurements only; re-measure after each publish.
-- `ANALYTICS.cloudflareToken` (TODO(config)): Cloudflare Web Analytics site token. Empty by default, so nothing is rendered. When set, `BaseLayout` adds the cookieless beacon script.
+- `ANALYTICS.cloudflareToken` (TODO(config)): Cloudflare Web Analytics site token, read at build time from `PUBLIC_ANALYTICS_PROVIDER=cloudflare` plus `PUBLIC_ANALYTICS_SITE_ID=<token>` (never committed; set them in the environment of `scripts/publish-web.sh` or the build). Unset by default, so nothing is rendered. When set, `ConsentBanner` writes the cookieless beacon inert and it loads only after the visitor accepts analytics.
+- Conversion events (`src/scripts/analytics.ts`): `data-track="<event>"` on a link or button (`track`/`trackLocation` props on `Button`) dispatches a `site:track` DOM event (`schedule_click`, `whatsapp_click`, `call_click`, with `location`) and forwards it to a provider that exposes `track()` (Umami). Cloudflare Web Analytics counts page views only, so with it the events stay local; switching to Umami needs the cookie policy, the privacy notice and the banner updated first.
 
 ## Forms and the brief
 

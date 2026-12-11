@@ -6,8 +6,11 @@ interface Props {
   variant?: 'primary' | 'secondary' | 'secondary-dark' | 'inverse' | 'outline-white';
   type?: 'button' | 'submit';
   class?: string;
+  /** Conversion event of src/scripts/analytics.ts (data-track) and where the button sits. */
+  track?: string;
+  trackLocation?: string;
 }
-const { href, target, rel, variant = 'primary', type = 'button', class: className = '' } = Astro.props;
+const { href, target, rel, variant = 'primary', type = 'button', class: className = '', track, trackLocation } = Astro.props;
 const base =
   'inline-flex min-h-11 items-center justify-center rounded-md px-5 py-3 text-sm font-medium tracking-[0.01em] transition-colors duration-200 ease-out disabled:cursor-not-allowed disabled:opacity-50';
 const variants = {
@@ -26,8 +29,8 @@ const classes = [base, variants[variant], className];
 
 {
   href ? (
-    <a href={href} target={target} rel={rel} class:list={classes}><slot /></a>
+    <a href={href} target={target} rel={rel} data-track={track} data-track-location={trackLocation} class:list={classes}><slot /></a>
   ) : (
-    <button type={type} class:list={classes}><slot /></button>
+    <button type={type} data-track={track} data-track-location={trackLocation} class:list={classes}><slot /></button>
   )
 }

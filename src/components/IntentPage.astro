@@ -65,6 +65,7 @@ const ICON_BY_PAGE: Record<string, 'spec' | 'phone' | 'modules' | 'invoice' | 'p
   'erp-a-la-medida': 'modules',
   'integracion-facturacion-cfdi': 'invoice',
   'impresoras-termicas-y-etiquetas-qr': 'printer',
+  'paginas-web-y-landing-pages': 'spec',
 };
 const relatedTiles = [
   ...(service ? [{ title: service.title, text: 'En la página de servicios', href: `/servicios#${service.slug}`, icon: ICON_BY_PAGE[page.slug] ?? 'spec' }] : []),
@@ -102,6 +103,9 @@ const relatedTiles = [
       </li>
     </ol>
   </Section>
+
+  <!-- Page-specific block (for example the website packages of /paginas-web-y-landing-pages). -->
+  <slot />
 
   <Section tone="dark" size="xl">
     <Watermark on="dark" class="-bottom-40 -left-40 hidden w-[36rem] opacity-[0.08] lg:block" />

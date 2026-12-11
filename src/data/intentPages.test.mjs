@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTENT_PAGES, intentFaqJsonLd } from './intentPages.ts';
+import { publishablePrices } from './webPackages.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = join(here, '..', '..');
@@ -157,6 +158,14 @@ test('every intent page is linked from /servicios, from the footer and is in the
   }
 });
 
+const PRICE_PAGE = 'paginas-web-y-landing-pages';
+const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Removes the catalog prices («$5,000», «+40 % del precio del paquete») and their «MXN» unit; anything left is a typed price.
+const stripCatalogPrices = (s) =>
+  publishablePrices()
+    .sort((a, b) => b.length - a.length)
+    .reduce((acc, price) => acc.replace(new RegExp(`${escapeRe(price)}(?!\\d)(\\s*MXN)?`, 'g'), ' '), s);
+
 test('no confidential client name and no forbidden kit pattern in the built pages', () => {
   const kit = existsSync(kitPath) ? JSON.parse(readFileSync(kitPath, 'utf8')) : { forbidden: [] };
   const forbidden = kit.forbidden.map((f) => ({ re: new RegExp(f.pattern, 'iu'), reason: f.reason }));
@@ -165,7 +174,9 @@ test('no confidential client name and no forbidden kit pattern in the built page
     const text = visibleText(html);
     // JSON-LD and meta tags are read by search engines, so they are checked too.
     const ldAndMeta = jsonLd(html).map((d) => JSON.stringify(d)).join(' ') + ' ' + title(html) + ' ' + meta(html, 'name', 'description');
-    for (const haystack of [text, ldAndMeta]) {
+    for (const raw of [text, ldAndMeta]) {
+      // Kit price_exceptions (owner 2026-12-09): only the web-sites page may print prices, and only the catalog's.
+      const haystack = p.slug === PRICE_PAGE ? stripCatalogPrices(raw) : raw;
       for (const name of CONFIDENTIAL) assert.ok(!new RegExp(`(?<![\\p{L}\\p{N}])${name}(?![\\p{L}\\p{N}])`, 'u').test(haystack), `${p.slug}: confidential name ${name}`);
       for (const f of forbidden) assert.ok(!f.re.test(haystack), `${p.slug}: forbidden pattern ${f.re} (${f.reason}): «${haystack.match(f.re)?.[0]}»`);
     }

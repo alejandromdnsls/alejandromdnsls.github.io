@@ -1,0 +1,89 @@
+{
+  "_comment": "Owner decision 2026-10-02. Source of truth for website quotes of the software line (alignment rule: change a price here first, then every surface). Prices follow the Mexican market (sites about 6,000-15,000 MXN), one-time, MXN plus IVA. The hourly rate in terms.json is for changes and internal estimates, not for these packages. Templates read this file through data-term=\"web_packages....\" (see fill-terms.mjs). price_label must equal the formatted price (web-packages.test.mjs). Owner decision 2026-12-09: package Landing Express at 5,000 MXN plus IVA (the client delivers texts and photos, no Google Business Profile, one round of changes, 5 business days after the material); Esencial stays at 6,000 (the difference is copywriting and Google Business Profile). Landing Express is appended last so the indexes used by issued client copies stay stable. Website package prices are the only prices the Pyramidev website may publish (\"desde\" the cheapest package, web-sites service page only; see marketing/kits/pyramidev.json price_exceptions). Invoicing issuer is chosen per project; tax effects TODO(legal/tax).",
+  "currency": "MXN",
+  "plus_iva": true,
+  "billing": "Pago único por proyecto, en pesos mexicanos más IVA.",
+  "intro": "Paquetes de referencia para sitios web. El paquete y los extras elegidos se detallan en los conceptos de esta cotización.",
+  "packages": [
+    {
+      "id": "esencial",
+      "name": "Esencial",
+      "price": 6000,
+      "pages": "1 página con hasta 6 secciones",
+      "languages": 1,
+      "design": "a partir de una base con su marca",
+      "form": "contacto",
+      "includes": ["propuesta de diseño a cargo de Pyramidev", "redacción de los textos de las páginas incluidas", "configuración de Google Business Profile", "alta en Google Search Console con mapa del sitio", "datos de contacto protegidos contra bots", "dominio y hosting a nombre del cliente", "botón de WhatsApp", "mapa", "enlaces a redes sociales", "SEO básico", "publicación de su aviso de privacidad"],
+      "includes_label": "Propuesta de diseño a cargo de Pyramidev y redacción de los textos de las páginas incluidas (usted revisa y aprueba). Configuración de Google Business Profile y alta en Google Search Console con mapa del sitio. Datos de contacto protegidos contra bots. Dominio y hosting a nombre del cliente, contratados por usted; Pyramidev los configura. Botón de WhatsApp, mapa, enlaces a redes sociales, SEO básico y publicación de su aviso de privacidad (texto proporcionado por usted).",
+      "design_rounds": 1,
+      "delivery_weeks_estimate": 2
+    },
+    {
+      "id": "profesional",
+      "name": "Profesional",
+      "price": 10000,
+      "pages": "hasta 6 páginas",
+      "languages": 1,
+      "design": "a la medida",
+      "form": "contacto o cotización simple",
+      "includes": ["propuesta de diseño a cargo de Pyramidev", "redacción de los textos de las páginas incluidas", "configuración de Google Business Profile", "alta en Google Search Console con mapa del sitio", "datos de contacto protegidos contra bots", "dominio y hosting a nombre del cliente", "botón de WhatsApp", "mapa", "enlaces a redes sociales", "SEO básico", "publicación de su aviso de privacidad"],
+      "includes_label": "Propuesta de diseño a cargo de Pyramidev y redacción de los textos de las páginas incluidas (usted revisa y aprueba). Configuración de Google Business Profile y alta en Google Search Console con mapa del sitio. Datos de contacto protegidos contra bots. Dominio y hosting a nombre del cliente, contratados por usted; Pyramidev los configura. Botón de WhatsApp, mapa, enlaces a redes sociales, SEO básico y publicación de su aviso de privacidad (texto proporcionado por usted).",
+      "design_rounds": 2,
+      "delivery_weeks_estimate": 4
+    },
+    {
+      "id": "corporativo",
+      "name": "Corporativo",
+      "price": 15000,
+      "pages": "hasta 10 páginas",
+      "languages": 2,
+      "design": "a la medida con sistema visual",
+      "form": "cotización con campos según el servicio",
+      "includes": ["propuesta de diseño a cargo de Pyramidev", "redacción de los textos de las páginas incluidas", "configuración de Google Business Profile", "alta en Google Search Console con mapa del sitio", "datos de contacto protegidos contra bots", "dominio y hosting a nombre del cliente", "botón de WhatsApp", "mapa", "enlaces a redes sociales", "SEO básico en ambos idiomas", "publicación de su aviso de privacidad"],
+      "includes_label": "Propuesta de diseño a cargo de Pyramidev y redacción de los textos de las páginas incluidas (usted revisa y aprueba). Configuración de Google Business Profile y alta en Google Search Console con mapa del sitio. Datos de contacto protegidos contra bots. Dominio y hosting a nombre del cliente, contratados por usted; Pyramidev los configura. Botón de WhatsApp, mapa, enlaces a redes sociales, SEO básico en ambos idiomas y publicación de su aviso de privacidad (texto proporcionado por usted).",
+      "design_rounds": 3,
+      "delivery_weeks_estimate": 6
+    },
+    {
+      "id": "landing_express",
+      "name": "Landing Express",
+      "price": 5000,
+      "pages": "1 página con hasta 6 secciones",
+      "languages": 1,
+      "design": "a partir de una base con su marca",
+      "form": "contacto",
+      "includes": ["propuesta de diseño a cargo de Pyramidev", "alta en Google Search Console con mapa del sitio", "datos de contacto protegidos contra bots", "dominio a nombre del cliente", "hosting en un plan gratuito", "botón de WhatsApp", "mapa", "enlaces a redes sociales", "SEO básico", "publicación de su aviso de privacidad", "una ronda de cambios"],
+      "includes_label": "Propuesta de diseño a cargo de Pyramidev con los textos y las fotos que usted proporciona. Una ronda de cambios. Entrega en 5 días hábiles después de recibir los textos y las fotos completos. Alta en Google Search Console con mapa del sitio. Datos de contacto protegidos contra bots. Dominio a nombre del cliente, contratado y pagado por usted; hosting en un plan gratuito (Cloudflare Pages) a nombre del cliente; Pyramidev los configura. Botón de WhatsApp, mapa, enlaces a redes sociales, SEO básico y publicación de su aviso de privacidad (texto proporcionado por usted). No incluye redacción de textos ni configuración de Google Business Profile.",
+      "excludes": ["redacción de textos", "configuración de Google Business Profile"],
+      "excludes_label": "No incluye redacción de textos ni configuración de Google Business Profile; ambos vienen en el paquete Esencial.",
+      "design_rounds": 1,
+      "delivery_weeks_estimate": 1,
+      "delivery_business_days": 5,
+      "delivery_label": "5 días hábiles después de recibir los textos y las fotos completos"
+    }
+  ],
+  "extras": [
+    { "id": "pagina_adicional", "name": "Página adicional", "price": 1200, "price_label": "$1,200", "detail": "Por cada página adicional al alcance del paquete." },
+    { "id": "segundo_idioma", "name": "Segundo idioma", "price": null, "rule": { "percent": 40, "base": "package_price", "applies_to": ["esencial", "profesional"] }, "price_label": "+40 % del precio del paquete", "detail": "Para los paquetes Esencial y Profesional; el paquete Corporativo ya incluye dos idiomas." },
+    { "id": "blog", "name": "Blog", "price": 3600, "price_label": "$3,600", "detail": "Sección de artículos que usted puede publicar y editar." },
+    { "id": "formulario_cotizacion_avanzado", "name": "Formulario de cotización avanzado", "price": 2400, "price_label": "$2,400", "detail": "Formulario con campos y opciones según su servicio." },
+    { "id": "adjuntos", "name": "Archivos adjuntos en formularios", "price": 1200, "price_label": "$1,200", "detail": "Permite que sus visitantes envíen archivos con el formulario." },
+    { "id": "analitica", "name": "Analítica web", "price": 1200, "price_label": "$1,200", "detail": "Configuración de la medición de visitas y de envíos de formularios." },
+    { "id": "agenda_google_calendar", "name": "Agenda con Google Calendar", "price": 1200, "price_label": "$1,200", "detail": "Reserva de citas en su calendario. Incluida sin costo cuando se contrata junto con el asistente de IA en el sitio." },
+    { "id": "migracion_wordpress", "name": "Migración desde WordPress", "price": 2400, "price_label": "$2,400", "detail": "Traslado del contenido de su sitio actual en WordPress." },
+    { "id": "logo_editable", "name": "Logotipo en formato editable", "price": 2400, "price_label": "$2,400", "detail": "Reconstrucción de su logotipo en formato vectorial editable." },
+    { "id": "redaccion_por_pagina", "name": "Redacción de textos de páginas adicionales", "price": 600, "price_label": "$600", "detail": "Por página redactada a partir de la información que usted proporcione." },
+    { "id": "asistente_ia_sitio", "name": "Asistente de IA en el sitio", "price": 15000, "price_label": "$15,000", "detail": "Base de conocimiento con el contenido de su negocio, reglas de lo que el asistente no responde, canalización a una persona, aviso de privacidad antes de recabar datos y protección de la clave del servicio en el servidor. El uso del servicio de IA se factura mensualmente al costo." },
+    { "id": "asistente_ia_whatsapp", "name": "Asistente de IA en WhatsApp", "price": 9600, "price_label": "$9,600", "detail": "Asistente en su número de WhatsApp. El alta en WhatsApp Business de Meta y el costo por conversación se facturan al costo." }
+  ],
+  "third_party": {
+    "items": ["dominio", "hosting", "correo", "uso de IA", "WhatsApp Business", "herramientas de pago"],
+    "label": "Dominio, hosting, correo, uso de IA, WhatsApp Business y herramientas de pago.",
+    "note": "Estos servicios de terceros no están incluidos en los paquetes ni en los extras; se contratan a nombre del cliente y los paga directamente a cada proveedor, conforme a la nota de servicios de terceros.",
+    "terms_ref": "infra.note"
+  },
+  "after_delivery": {
+    "terms_refs": ["warranty", "change_options", "support_plans"],
+    "note": "Después de la entrega aplican la garantía, las opciones para cambios y los planes de soporte descritos en este documento."
+  }
+}

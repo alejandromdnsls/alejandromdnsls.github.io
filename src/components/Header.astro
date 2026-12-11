@@ -62,7 +62,7 @@ const isHome = path === '/';
 
       <div class="flex items-center gap-1">
         <ThemeToggle />
-        <Button {...schedulerLink} class="ml-1 max-lg:hidden">Agenda una llamada</Button>
+        <Button {...schedulerLink} track="schedule_click" trackLocation="header" class="ml-1 max-lg:hidden">Agenda una llamada</Button>
         <button
           type="button"
           id="menu-toggle"
@@ -108,7 +108,7 @@ const isHome = path === '/';
             </li>
           ))}
         </ul>
-        <Button {...schedulerLink} class="mt-3 w-full">Agenda una llamada</Button>
+        <Button {...schedulerLink} track="schedule_click" trackLocation="mobile_menu" class="mt-3 w-full">Agenda una llamada</Button>
       </nav>
     </div>
   </div>

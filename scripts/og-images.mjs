@@ -73,7 +73,7 @@ export function wrap(font, s, size, maxWidth, max) {
 }
 
 /** Kicker above the title, from the first path segment of the page. */
-const INTENT = ['desarrollo-de-software-a-la-medida', 'desarrollo-de-aplicaciones-web-y-moviles', 'erp-a-la-medida', 'integracion-facturacion-cfdi', 'impresoras-termicas-y-etiquetas-qr'];
+const INTENT = ['desarrollo-de-software-a-la-medida', 'desarrollo-de-aplicaciones-web-y-moviles', 'erp-a-la-medida', 'integracion-facturacion-cfdi', 'impresoras-termicas-y-etiquetas-qr', 'paginas-web-y-landing-pages'];
 function kicker(slug) {
   const first = slug.split('-')[0];
   if (slug === 'inicio') return 'Software a la medida · CDMX';

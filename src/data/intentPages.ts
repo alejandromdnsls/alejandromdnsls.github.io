@@ -11,6 +11,8 @@
  */
 // Type-only import: this module is also loaded by `node --test`, which cannot resolve extensionless runtime imports.
 import type { ProcessStep } from './process';
+// Explicit .mjs runtime import (resolvable by `node --test` too): website package prices come from the catalog, never typed here.
+import { WEB_PACKAGES, cheapestPackage, fromPriceLabel, packagesByPrice } from './webPackages.mjs';
 
 export interface IntentFaq {
   question: string;
@@ -76,7 +78,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Desarrollo de software a la medida · CDMX',
     h1: 'Desarrollo de software a la medida para tu operación',
     lead: 'Construimos el sistema que tu empresa necesita cuando lo que hay en el mercado no alcanza: partimos de tu proceso real, entregamos por etapas y te dejamos el código.',
-    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre un proyecto de software a la medida.',
+    whatsappMessage: 'Hola, vengo de la página de software a la medida de Pyramidev y me gustaría platicar sobre un proyecto.',
     problem: {
       title: 'Cuándo tiene sentido un software a la medida',
       paragraphs: [
@@ -140,7 +142,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Aplicaciones web y móviles',
     h1: 'Desarrollo de aplicaciones web y móviles para empresas',
     lead: 'Diseñamos apps y sistemas web para quienes operan tu negocio todos los días y para tus clientes: cada quien ve lo que necesita, sobre la misma información.',
-    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre una aplicación web o móvil.',
+    whatsappMessage: 'Hola, vengo de la página de aplicaciones web y móviles de Pyramidev y me gustaría platicar sobre un proyecto.',
     problem: {
       title: 'Una app sola no resuelve la operación',
       paragraphs: [
@@ -207,7 +209,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'ERP a la medida',
     h1: 'ERP a la medida para empresas que ya no caben en una hoja de cálculo',
     lead: 'Juntamos cotizaciones, inventario, compras y cobranza en un solo sistema construido sobre tu proceso, por módulos y al ritmo de tu operación.',
-    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre un ERP a la medida para mi operación.',
+    whatsappMessage: 'Hola, vengo de la página de ERP a la medida de Pyramidev y me gustaría platicar sobre mi operación.',
     problem: {
       title: 'Señales de que necesitas un ERP',
       paragraphs: [
@@ -271,7 +273,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Facturación electrónica CFDI',
     h1: 'Integración de facturación electrónica CFDI con tu sistema',
     lead: 'Conectamos tu sistema con un proveedor autorizado de certificación (PAC) para que cada cobro quede registrado, conciliado y, cuando aplica, facturado sin capturarlo otra vez.',
-    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero integrar la facturación electrónica CFDI con mi sistema.',
+    whatsappMessage: 'Hola, vengo de la página de facturación electrónica CFDI de Pyramidev y me gustaría integrar la facturación con mi sistema.',
     problem: {
       title: 'Facturar por fuera cuesta tiempo y errores',
       paragraphs: [
@@ -341,7 +343,7 @@ export const INTENT_PAGES: IntentPage[] = [
     eyebrow: 'Equipo de impresión y etiquetas',
     h1: 'Impresoras térmicas y etiquetas con QR, instaladas y listas para usar',
     lead: 'Suministramos el equipo de impresión que tu operación necesita y lo dejamos funcionando: impresoras para tickets y etiquetas, y etiquetas con el QR de cada sucursal o caja.',
-    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: quiero cotizar impresoras y etiquetas.',
+    whatsappMessage: 'Hola, vengo de la página de impresoras y etiquetas de Pyramidev y me gustaría cotizar equipo.',
     problem: {
       title: 'Comprar el equipo es la parte fácil',
       paragraphs: [
@@ -407,6 +409,85 @@ export const INTENT_PAGES: IntentPage[] = [
     cta: { title: 'Cuéntanos cuántas cajas y sucursales tienes', text: 'Escríbenos por WhatsApp y te enviamos una cotización por escrito del equipo y los consumibles.' },
     chips: ['Instalación y calibración', 'QR de cada sucursal o caja', 'Garantía del fabricante'],
     visual: { kind: 'printer', label: 'Impresora térmica que imprime una etiqueta con dos códigos QR: uno a la autofacturación y otro a tu WhatsApp.' },
+  },
+  {
+    slug: 'paginas-web-y-landing-pages',
+    briefGroup: 'sitio',
+    service: 'desarrollo-a-medida',
+    title: 'Páginas web y landing pages para negocios | Pyramidev',
+    description:
+      'Páginas web y landing pages para tu negocio, con formulario, botón de WhatsApp y SEO básico. Paquetes con precio publicado; dominio y hosting a tu nombre.',
+    breadcrumb: 'Páginas web y landing pages',
+    serviceName: 'Diseño y desarrollo de páginas web y landing pages',
+    eyebrow: 'Páginas web y landing pages',
+    h1: 'Páginas web y landing pages para negocios',
+    lead: `Una página clara que explique lo que haces y te traiga contactos por formulario y WhatsApp. ${fromPriceLabel()}, con el dominio y el hosting a tu nombre.`,
+    whatsappMessage: 'Hola, vengo de pyramidev.com.mx: me interesa una página web o landing page para mi negocio.',
+    problem: {
+      title: 'Una página que no trae contactos no sirve',
+      paragraphs: [
+        'Muchos sitios se ven bien y aun así no generan mensajes: el visitante no entiende en segundos qué ofreces, no encuentra cómo escribirte o el formulario se pierde entre tanto texto.',
+        'Otro problema común es no saber de quién es el sitio. Si el dominio o el hosting están a nombre de quien lo hizo, cambiar de proveedor se vuelve difícil. Por eso los contratas a tu nombre y nosotros los configuramos.',
+      ],
+    },
+    solution: {
+      title: 'Qué incluye tu página',
+      intro: 'Diseñamos una página enfocada en una sola acción: que te escriban. Elige el paquete según cuánto contenido tienes listo y cuántas páginas necesitas.',
+      items: [
+        'Propuesta de diseño con tu marca, pensada primero para el teléfono.',
+        'Formulario de contacto y botón de WhatsApp en cada página.',
+        'SEO básico y alta en Google Search Console con mapa del sitio.',
+        'Datos de contacto protegidos contra bots y publicación de tu aviso de privacidad.',
+        'Dominio y hosting a tu nombre: los contratas tú y nosotros los configuramos.',
+      ],
+      proof: 'Somos un equipo con más de 10 años desarrollando software, así que tu página queda lista para crecer: más páginas, un blog o un asistente cuando los necesites.',
+    },
+    process: {
+      title: 'Cómo la hacemos',
+      lead: 'El paquete y los extras que elijas quedan por escrito en la cotización, con su precio y su tiempo de entrega.',
+      steps: [
+        { title: 'Elegir', text: 'Platicamos qué ofreces y a quién, y eliges el paquete que te conviene.' },
+        { title: 'Reunir', text: 'Nos compartes tu logotipo, tus fotos y, según el paquete, tus textos o la información para redactarlos.' },
+        { title: 'Diseñar', text: 'Te mostramos la propuesta y la ajustamos con tus comentarios, según las rondas de tu paquete.' },
+        { title: 'Publicar', text: 'Configuramos tu dominio y tu hosting, publicamos la página y te entregamos los accesos.' },
+      ],
+    },
+    cases: {
+      title: 'Caso relacionado',
+      items: [
+        { id: 'smac', text: 'Además del sistema de operación, la gestoría tiene su sitio público para que sus clientes coticen trámites.' },
+      ],
+    },
+    faqs: [
+      {
+        question: `¿Qué diferencia hay entre ${cheapestPackage().name} y ${WEB_PACKAGES.packages.find((p) => p.id === 'esencial')!.name}?`,
+        answer: `Las dos son una página con hasta seis secciones, formulario y botón de WhatsApp. En ${cheapestPackage().name} tú entregas los textos y las fotos; en ${WEB_PACKAGES.packages.find((p) => p.id === 'esencial')!.name} los redactamos nosotros y además configuramos tu perfil de Google Business Profile.`,
+      },
+      {
+        question: '¿Cuánto tarda en estar lista mi página?',
+        answer: `${cheapestPackage().name} se entrega en ${cheapestPackage().delivery_label}. Los demás paquetes tienen su tiempo estimado en la tabla de paquetes y se confirma en la cotización.`,
+      },
+      {
+        question: '¿El dominio y el hosting están incluidos en el precio?',
+        answer: 'No. Se contratan a tu nombre y los pagas directamente a cada proveedor; nosotros los configuramos. Así el sitio siempre es tuyo, aunque cambies de proveedor.',
+      },
+      {
+        question: '¿Cuántas rondas de cambios incluye cada paquete?',
+        answer: `${packagesByPrice().map((p) => `${p.name}: ${p.design_rounds === 1 ? 'una ronda' : `${p.design_rounds} rondas`}`).join('; ')}. Los cambios adicionales se cotizan por escrito antes de hacerlos.`,
+      },
+      {
+        question: '¿Puedo agregar más páginas o un blog después?',
+        answer: 'Sí. Se agregan como extras con el precio de la tabla, o te enviamos una cotización por escrito antes de hacer el cambio.',
+      },
+      {
+        question: '¿Cómo se paga?',
+        answer: `${WEB_PACKAGES.billing} La forma de pago queda en la cotización.`,
+      },
+    ],
+    related: ['desarrollo-de-aplicaciones-web-y-moviles', 'desarrollo-de-software-a-la-medida'],
+    cta: { title: 'Cuéntanos qué necesita tu página', text: 'Escríbenos por WhatsApp con tu giro y lo que quieres lograr; te decimos qué paquete te conviene.' },
+    chips: [fromPriceLabel(), 'Dominio y hosting a tu nombre', 'Formulario y WhatsApp'],
+    visual: { kind: 'pipeline', station: 4 },
   },
 ];
 

@@ -2,9 +2,10 @@
 import '../styles/global.css';
 import WhatsAppButton from '../components/WhatsAppButton.astro';
 import ConsentBanner from '../components/legal/ConsentBanner.astro';
-// Same files the @fontsource CSS references (Vite dedupes them): preloaded so text paints in the brand font sooner.
+// Same files the @fontsource CSS references (Vite dedupes them): 300 headings, 400 body, 500 buttons; preloaded so text paints in the brand font sooner.
 import font300 from '@fontsource/inter-tight/files/inter-tight-latin-300-normal.woff2?url';
 import font400 from '@fontsource/inter-tight/files/inter-tight-latin-400-normal.woff2?url';
+import font500 from '@fontsource/inter-tight/files/inter-tight-latin-500-normal.woff2?url';
 import { CONTACT, HOURS, SAME_AS, SITE_URL, sameAsProfiles } from '../data/site';
 
 interface Props {
@@ -96,6 +97,7 @@ const jsonLd = {
 
     <link rel="preload" href={font300} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font500} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -152,6 +154,9 @@ const jsonLd = {
     <ConsentBanner part="body" />
     <script>
       import '../scripts/effects';
+      import { initTracking } from '../scripts/analytics';
+
+      initTracking();
     </script>
   </body>
 </html>

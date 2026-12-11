@@ -40,7 +40,7 @@ export const NEXT_STEPS = [
   'Te proponemos un plan de trabajo con alcance y tiempos.',
 ] as const;
 
-const WHATSAPP_MESSAGE = 'Hola, vengo de pyramidev.com.mx: quiero platicar sobre un proyecto.';
+const WHATSAPP_MESSAGE = 'Hola, vengo del sitio de Pyramidev y me gustaría platicar sobre un proyecto.';
 export const WHATSAPP_URL = `https://wa.me/${CONTACT.whatsapp.number}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
 /** WhatsApp link with a page-specific prefilled message. */
@@ -59,14 +59,21 @@ export const schedulerLink = SCHEDULER_URL
   : { href: '/contacto', target: undefined, rel: undefined };
 
 /**
- * TODO(config): analytics. Empty = nothing is rendered.
+ * TODO(config): analytics, from the build environment (never committed):
+ * PUBLIC_ANALYTICS_PROVIDER=cloudflare and PUBLIC_ANALYTICS_SITE_ID=<site token>. Unset = nothing is rendered.
  * `cloudflareToken` is the Cloudflare Web Analytics site token (cookieless). When set, the beacon
  * is written inert and loads only after the visitor accepts analytics in the consent banner
  * (components/legal/ConsentBanner.astro); the cookie policy and the privacy notice then list it.
  * Bump COOKIE_POLICY and PRIVACY_NOTICE in data/legal.ts when this changes.
  */
+const buildEnv: Readonly<Record<string, unknown>> = import.meta.env ?? {};
+const fromEnv = (key: string): string => {
+  const value = buildEnv[key];
+  return typeof value === 'string' ? value.trim() : '';
+};
+
 export const ANALYTICS = {
-  cloudflareToken: '',
+  cloudflareToken: fromEnv('PUBLIC_ANALYTICS_PROVIDER').toLowerCase() === 'cloudflare' ? fromEnv('PUBLIC_ANALYTICS_SITE_ID') : '',
 } as const;
 
 /** True when a non-essential tool is configured: the consent banner and «Configurar cookies» render only then. */

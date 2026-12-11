@@ -28,7 +28,7 @@ const tiles = f.tiles.map((t, i) => ({
         <h1 class="hf-title mt-4">{copy.titleLines.map((l, i) => <><span class="hf-line">{l}</span>{i < copy.titleLines.length - 1 && ' '}</>)}</h1>
         <p class="mt-5 max-w-xl text-lg text-[var(--pv-lilac)]">{copy.sub}</p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button {...schedulerLink} class="w-full px-7 py-4 text-base sm:w-auto">{copy.ctaPrimary}</Button>
+          <Button {...schedulerLink} track="schedule_click" trackLocation="hero" class="w-full px-7 py-4 text-base sm:w-auto">{copy.ctaPrimary}</Button>
           <Button href="/casos" variant="secondary-dark" class="w-full px-7 py-4 text-base sm:w-auto">{copy.ctaSecondary}</Button>
         </div>
 
