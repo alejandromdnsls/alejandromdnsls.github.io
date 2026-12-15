@@ -1,6 +1,6 @@
 /**
  * Send a form by the visitor's preferred channel (owner, 2026-12-09), used by /brief/ and /contacto.
- * - WhatsApp or Llamada: the lead is posted to the form service first (keepalive, ~3 s timeout,
+ * - WhatsApp or Llamada: the lead is posted to the form service first (keepalive, ~15 s timeout,
  *   never awaited, never blocking) and the visible link opens wa.me with the message as a plain
  *   link click (app on phones, WhatsApp Web on desktop; no popup blocker involved).
  * - Correo: the lead is posted to the form service only; the page shows the confirmation, or the
@@ -33,8 +33,8 @@ export interface PostResult {
   message?: string;
 }
 
-/** POST to the form service; ok on success, the Worker's message on a rejection, `{ ok: false }` on a network error or after ~3 s. Never throws. */
-export async function postLead(endpoint: string, fields: Record<string, string | string[]>, timeoutMs = 3000): Promise<PostResult> {
+/** POST to the form service; ok on success, the Worker's message on a rejection, `{ ok: false }` on a network error or after ~15 s (the Worker checks Turnstile and then sends the e-mail, which can take several seconds). Never throws. */
+export async function postLead(endpoint: string, fields: Record<string, string | string[]>, timeoutMs = 15000): Promise<PostResult> {
   const body = new FormData();
   for (const [k, v] of Object.entries(fields)) for (const one of Array.isArray(v) ? v : [v]) body.append(k, one);
   const ctrl = new AbortController();

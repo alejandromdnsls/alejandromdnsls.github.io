@@ -110,4 +110,13 @@ describe('postLead', () => {
     };
     assert.deepEqual(await postLead('https://w.example/contacto', {}), { ok: false });
   });
+
+  test('waits for a Worker that answers after more than 3 s (Turnstile check plus send_email; real case 2026-12-14)', async () => {
+    globalThis.fetch = (url, init) =>
+      new Promise((resolve, reject) => {
+        const t = setTimeout(() => resolve(new Response('{"ok":true}', { status: 200 })), 3500);
+        init.signal.addEventListener('abort', () => (clearTimeout(t), reject(new DOMException('aborted', 'AbortError'))));
+      });
+    assert.deepEqual(await postLead('https://w.example/contacto', {}), { ok: true });
+  });
 });
