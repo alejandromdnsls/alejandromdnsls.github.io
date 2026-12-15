@@ -6,8 +6,11 @@
  * - Correo: the lead is posted to the form service only; the page shows the confirmation, or the
  *   summary with «Copiar resumen» when the post fails.
  * Two controls carry the live label: a link for WhatsApp and a button for e-mail; one is shown.
+ * The form service is the «pyramidev-contacto» Worker (FORM_ENDPOINT, antispam S6); with a Turnstile widget the
+ * token goes with every post (`cf-turnstile-response`, antispam S2) and the widget is reset afterwards.
  */
 import type { SendTarget } from '../data/brief';
+import { TURNSTILE_FIELD, type TurnstileHandle } from './turnstile.ts';
 
 export type SendResult = 'whatsapp' | 'correo-ok' | 'correo-error';
 
@@ -18,20 +21,31 @@ export interface SendOptions {
   check: () => boolean;
   target: () => SendTarget;
   fields: (t: SendTarget) => Record<string, string | string[]>;
-  onDone: (result: SendResult, t: SendTarget) => void;
+  /** `message`: the Worker's es-MX reason when it rejected the post (e.g. the Turnstile check). */
+  onDone: (result: SendResult, t: SendTarget, message?: string) => void;
+  /** Turnstile widget of the form (src/scripts/turnstile.ts); null when the page has none. */
+  turnstile?: TurnstileHandle | null;
 }
 
-/** POST to the form service; resolves true on success, false on error or after ~3 s. Never throws. */
-export async function postLead(endpoint: string, fields: Record<string, string | string[]>, timeoutMs = 3000): Promise<boolean> {
+export interface PostResult {
+  ok: boolean;
+  /** The Worker's es-MX error, when it answered one. */
+  message?: string;
+}
+
+/** POST to the form service; ok on success, the Worker's message on a rejection, `{ ok: false }` on a network error or after ~3 s. Never throws. */
+export async function postLead(endpoint: string, fields: Record<string, string | string[]>, timeoutMs = 3000): Promise<PostResult> {
   const body = new FormData();
   for (const [k, v] of Object.entries(fields)) for (const one of Array.isArray(v) ? v : [v]) body.append(k, one);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(endpoint, { method: 'POST', body, headers: { Accept: 'application/json' }, keepalive: true, signal: ctrl.signal });
-    return res.ok;
+    if (res.ok) return { ok: true };
+    const data = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    return typeof data?.error === 'string' && data.error ? { ok: false, message: data.error } : { ok: false };
   } catch {
-    return false;
+    return { ok: false };
   } finally {
     clearTimeout(timer);
   }
@@ -41,6 +55,14 @@ export function wireSendByChannel(o: SendOptions) {
   const wa = o.form.querySelector<HTMLAnchorElement>('[data-send-wa]');
   const mail = o.form.querySelector<HTMLButtonElement>('[data-send-mail]');
   const isBot = () => (o.form.querySelector<HTMLInputElement>('[name="_gotcha"]')?.value ?? '') !== '';
+  /** The answers plus the Turnstile token (waits briefly for it); the widget is reset after each post. */
+  const send = async (t: SendTarget): Promise<PostResult> => {
+    const fields = o.fields(t);
+    if (o.turnstile) fields[TURNSTILE_FIELD] = await o.turnstile.token();
+    const result = await postLead(o.endpoint, fields);
+    o.turnstile?.reset();
+    return result;
+  };
 
   const refresh = () => {
     const t = o.target();
@@ -64,7 +86,7 @@ export function wireSendByChannel(o: SendOptions) {
       return;
     }
     // Record the lead first; the link then opens WhatsApp without waiting for the answer.
-    void postLead(o.endpoint, o.fields(t));
+    void send(t);
     setTimeout(() => o.onDone('whatsapp', t), 0);
   });
 
@@ -78,10 +100,10 @@ export function wireSendByChannel(o: SendOptions) {
     const label = mail.textContent;
     mail.disabled = true;
     mail.textContent = 'Enviando…';
-    const ok = await postLead(o.endpoint, o.fields(t));
+    const result = await send(t);
     mail.disabled = false;
     mail.textContent = label;
-    o.onDone(ok ? 'correo-ok' : 'correo-error', t);
+    o.onDone(result.ok ? 'correo-ok' : 'correo-error', t, result.message);
   });
 
   o.form.addEventListener('input', refresh);

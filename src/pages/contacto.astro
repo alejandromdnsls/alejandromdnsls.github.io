@@ -13,7 +13,7 @@ import { breadcrumbJsonLd, type Crumb } from '../lib/breadcrumbs';
 import { CHANNEL_OPTIONS } from '../data/brief';
 import Checkbox from '../components/form/Checkbox.astro';
 import { PROJECT_TYPES } from '../data/services';
-import { CONTACT, FORM_ENDPOINT, HOURS, NEXT_STEPS, WHATSAPP_URL } from '../data/site';
+import { CONTACT, FORM_ENDPOINT, HOURS, NEXT_STEPS, TURNSTILE_SITE_KEY, WHATSAPP_URL } from '../data/site';
 import { COMPANY, CONTACT_FORM_ID, PRIVACY_NOTICE } from '../data/legal';
 
 const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
@@ -78,11 +78,14 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
             He leído el <a href="/aviso-de-privacidad" class="text-link-base underline underline-offset-4 hover:text-link-hover">aviso de privacidad</a> y acepto que Pyramidev use mis datos para responder a esta solicitud.
           </Checkbox>
 
-          {/* Consent record (registro-consentimientos.md): each Formspree submission carries the notice version and the form id. */}
+          {/* Consent record (registro-consentimientos.md): each submission e-mailed by the form Worker carries the notice version and the form id. */}
           <input type="hidden" name="aviso_version" value={PRIVACY_NOTICE.version} />
           <input type="hidden" name="formulario" value={CONTACT_FORM_ID} />
 
           <div id="form-status" role="status" aria-live="polite" class="text-base"></div>
+
+          {/* Cloudflare Turnstile (antispam S2): interaction-only, so it takes no room unless Cloudflare asks for a check. */}
+          <div data-turnstile data-sitekey={TURNSTILE_SITE_KEY} class="max-w-full empty:hidden"></div>
 
           <div class="flex flex-wrap gap-3">
             {/* With JavaScript one control is shown, by the preferred channel; without it, the plain submit posts to the form service. */}
@@ -160,9 +163,10 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
   import { clearOnFix, showSummary, validate } from '../scripts/form-validation';
   import { wireContactChannel } from '../scripts/contact-channel';
   import { copySummary, wireSendByChannel } from '../scripts/send-by-channel';
+  import { mountTurnstile } from '../scripts/turnstile';
 
-  // By preferred channel (owner, 2026-12-09): WhatsApp or Llamada → lead to Formspree, then WhatsApp;
-  // Correo → Formspree only. Without JavaScript the form posts to Formspree normally.
+  // By preferred channel (owner, 2026-12-09): WhatsApp or Llamada → lead to the form Worker, then WhatsApp;
+  // Correo → form Worker only. Without JavaScript the form posts to the Worker normally.
   const form = document.getElementById('contact-form') as HTMLFormElement | null;
   const status = document.getElementById('form-status');
   const summary = form?.querySelector<HTMLElement>('[data-error-summary]') ?? null;
@@ -198,9 +202,10 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
         form,
         endpoint: form.action,
         check,
+        turnstile: mountTurnstile(form.querySelector<HTMLElement>('[data-turnstile]')),
         target: () => contactSend(values(), number),
         fields: (t) => ({ ...(values() as Record<string, string>), resumen: t.text, _subject: CONTACT_SUBJECT }),
-        onDone: (result, t) => {
+        onDone: (result, t, reason) => {
           lastText = t.text;
           if (fallback) fallback.hidden = result !== 'correo-error';
           if (fallbackText) fallbackText.textContent = t.text;
@@ -208,7 +213,7 @@ const crumbs: Crumb[] = [{ name: 'Contacto', path: '/contacto/' }];
           else if (result === 'correo-ok') {
             form.reset();
             show('ok', `Recibimos tu información; te respondemos en ${RESPONSE_TIME} por correo.`);
-          } else show('error', `Error: no pudimos enviar tu información. Copia el resumen y escríbenos a ${form.dataset.email ?? 'hola@pyramidev.com.mx'}, o inténtalo de nuevo.`);
+          } else show('error', `Error: ${reason ?? 'no pudimos enviar tu información.'} Copia el resumen y escríbenos a ${form.dataset.email ?? 'hola@pyramidev.com.mx'}, o inténtalo de nuevo.`);
         },
       });
       // Enter inside a field must not post the no-JS fallback.

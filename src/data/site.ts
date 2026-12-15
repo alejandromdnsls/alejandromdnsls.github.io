@@ -12,11 +12,27 @@ export const CONTACT = {
   location: 'CDMX, México',
 } as const;
 
+/** Build variables (absent in node tests); the PUBLIC_* overrides below are for local checks only. */
+const buildEnv: Readonly<Record<string, unknown>> = import.meta.env ?? {};
+const fromEnv = (key: string): string => {
+  const value = buildEnv[key];
+  return typeof value === 'string' ? value.trim() : '';
+};
+
 /**
- * Form service that records every lead and forwards it to hola@ by e-mail (Formspree; named in the
- * privacy notice). Contact and brief post here; without JavaScript the forms post here directly.
+ * Form service: the «pyramidev-contacto» Cloudflare Worker (workspace `workers/contacto-web/`, antispam S6), which
+ * checks every lead (Turnstile, honeypot, limits, spam marking) and e-mails it to hola@. Contact and brief post here;
+ * without JavaScript the forms post here directly. Named in the privacy notice. Rollback: point it back to the
+ * previous form service (docs/infrastructure.md of the workspace). `PUBLIC_FORM_ENDPOINT` overrides it only for a
+ * local end-to-end check against `wrangler dev`.
  */
-export const FORM_ENDPOINT = 'https://formspree.io/f/mblzylqa';
+export const FORM_ENDPOINT = fromEnv('PUBLIC_FORM_ENDPOINT') || 'https://pyramidev-contacto.pyramidev.workers.dev/contacto';
+
+/**
+ * Cloudflare Turnstile site key (public; widget «Formularios Pyramidev», antispam S2/S5). The secret lives only in
+ * the Worker. `PUBLIC_TURNSTILE_SITE_KEY` overrides it only for local checks with Cloudflare's test keys.
+ */
+export const TURNSTILE_SITE_KEY = fromEnv('PUBLIC_TURNSTILE_SITE_KEY') || '0x4AAAAAAGvzKD5irvDRPOVl';
 
 /**
  * Office hours (brand kit; owner, 2026-12-08: «con sabado esta bien»), shown on /contacto and in
@@ -66,12 +82,6 @@ export const schedulerLink = SCHEDULER_URL
  * (components/legal/ConsentBanner.astro); the cookie policy and the privacy notice then list it.
  * Bump COOKIE_POLICY and PRIVACY_NOTICE in data/legal.ts when this changes.
  */
-const buildEnv: Readonly<Record<string, unknown>> = import.meta.env ?? {};
-const fromEnv = (key: string): string => {
-  const value = buildEnv[key];
-  return typeof value === 'string' ? value.trim() : '';
-};
-
 export const ANALYTICS = {
   cloudflareToken: fromEnv('PUBLIC_ANALYTICS_PROVIDER').toLowerCase() === 'cloudflare' ? fromEnv('PUBLIC_ANALYTICS_SITE_ID') : '',
 } as const;

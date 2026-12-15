@@ -91,7 +91,8 @@ const arcoEmail = CONTACT.email;
   <p>Para operar el sitio y atender su solicitud usamos proveedores que tratan los datos por nuestra cuenta y bajo nuestras instrucciones (remisiones):</p>
   <ul>
     <li><strong>GitHub</strong> (GitHub Pages), que aloja y sirve el sitio.</li>
-    <li><strong>Formspree</strong>, que recibe lo que usted escribe en el formulario de contacto y en el brief del proyecto, y nos lo reenvía por correo electrónico. Lo recibe aunque usted elija que lo contactemos por WhatsApp o por teléfono.</li>
+    <li><strong>Cloudflare</strong> (Cloudflare Workers), que recibe lo que usted escribe en el formulario de contacto y en el brief del proyecto, y nos lo reenvía por correo electrónico. Lo recibe aunque usted elija que lo contactemos por WhatsApp o por teléfono.</li>
+    <li>Cloudflare Turnstile verifica que una persona envía el formulario de contacto y el brief: Cloudflare trata datos técnicos del navegador y de la conexión solo para esa verificación, sin cookies de rastreo.</li>
     <li>Nuestro proveedor de correo electrónico, en el que recibimos y respondemos sus mensajes.</li>
     <li><strong>WhatsApp</strong>, cuando usted decide escribirnos por ese medio.</li>
     {HAS_NON_ESSENTIAL && (
@@ -100,6 +101,7 @@ const arcoEmail = CONTACT.email;
   </ul>
   <p>Algunos de estos proveedores están fuera de México, por lo que sus datos pueden tratarse en el extranjero.</p>
   {/* TODO(legal): draft the clause on transfers that need consent, if any, and confirm the provider list and which providers process data outside Mexico. */}
+  {/* TODO(legal): confirm the Cloudflare lines (form Worker replacing Formspree and Turnstile, antispam 2026-12-14): whether Cloudflare acts as a remission, the technical data Turnstile processes, and whether it must also be listed under transfers. */}
   {/* TODO(content): name the e-mail provider of hola@pyramidev.com.mx. */}
 
   <h2>Uso de cookies y tecnologías similares</h2>

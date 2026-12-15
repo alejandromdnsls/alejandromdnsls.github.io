@@ -70,12 +70,14 @@ describe('default build (no analytics token)', () => {
     assert.match(t, /20 días/);
     assert.match(t, /15 días/);
     assert.match(t, /identificación oficial/);
-    assert.match(t, /Formspree/);
+    assert.ok(!/Formspree/.test(t), 'Formspree is retired');
+    assert.match(t, /Cloudflare Workers/, 'names the form Worker');
+    assert.match(t, /Cloudflare Turnstile verifica que una persona envía el formulario/, 'names Turnstile (antispam S4)');
     assert.match(t, /GitHub/);
     assert.match(t, /remisiones/i);
     assert.ok(t.includes(`Versión ${PRIVACY_NOTICE.version}`), 'version not printed');
     assert.ok(t.includes(PRIVACY_NOTICE.updated), 'date not printed');
-    assert.ok(!/Cloudflare/.test(t), 'names Cloudflare while no analytics is configured');
+    assert.ok(!/Cloudflare Web Analytics/.test(t), 'names Cloudflare Web Analytics while no analytics is configured');
   });
 
   test('the contact form shows the simplified notice and sends the consent fields', () => {

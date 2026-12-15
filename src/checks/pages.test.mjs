@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONTACT, FORM_ENDPOINT, HOURS, NEXT_STEPS, RESPONSE_TIME, DEMO_URLS, SAME_AS, SITE_SCORES, PAGESPEED_TARGET, sameAsProfiles } from '../data/site.ts';
+import { CONTACT, FORM_ENDPOINT, TURNSTILE_SITE_KEY, HOURS, NEXT_STEPS, RESPONSE_TIME, DEMO_URLS, SAME_AS, SITE_SCORES, PAGESPEED_TARGET, sameAsProfiles } from '../data/site.ts';
 import { PRIVACY_NOTICE } from '../data/legal.ts';
 import { INTENT_PAGES } from '../data/intentPages.ts';
 import { PROJECT_TYPES } from '../data/services.ts';
@@ -187,7 +187,8 @@ describe('brief (/brief/)', () => {
     assert.match(form, /data-done-for="whatsapp"/);
     assert.match(text(form), /Recibimos tu información; te respondemos en 1 día hábil por correo/);
     assert.match(form, /data-done-for="correo-error"[\s\S]*?data-done-summary[\s\S]*?>Copiar resumen</, 'copy fallback');
-    assert.match(text(form), /Formspree/, 'simplified notice names the form service');
+    assert.match(text(form), /Cloudflare/, 'simplified notice names the form service');
+    assert.ok(!/Formspree/.test(html), 'Formspree is retired');
     assert.ok(!/este sitio no lo guarda/.test(text(form)), 'outdated notice sentence');
   });
 
@@ -243,6 +244,36 @@ describe('contact (/contacto/)', () => {
     assert.match(html, /<fieldset[^>]*data-field/);
     assert.match(html, /type="radio"[^>]*name="tipo_de_proyecto"|name="tipo_de_proyecto"[^>]*type="radio"/);
     assert.match(html, /data-error-summary/);
+  });
+});
+
+describe('form Worker and Turnstile (antispam S2, S6)', () => {
+  test('both forms post to the pyramidev-contacto Worker on workers.dev, never to Formspree', () => {
+    assert.equal(FORM_ENDPOINT, 'https://pyramidev-contacto.pyramidev.workers.dev/contacto');
+    for (const [path, id] of [['/contacto/', 'contact-form'], ['/brief/', 'brief-form']]) {
+      const html = byPath(path);
+      const form = html.match(new RegExp(`<form[^>]*id="${id}"[\\s\\S]*?</form>`))?.[0] ?? '';
+      assert.match(form, new RegExp(`action="${FORM_ENDPOINT.replace(/[./]/g, '\\$&')}"`), `${path}: action`);
+      assert.ok(!/formspree/i.test(html), `${path}: Formspree left`);
+    }
+  });
+
+  test('both forms render the Turnstile container with the public site key, before the send controls', () => {
+    assert.equal(TURNSTILE_SITE_KEY, '0x4AAAAAAGvzKD5irvDRPOVl');
+    for (const [path, id] of [['/contacto/', 'contact-form'], ['/brief/', 'brief-form']]) {
+      const form = byPath(path).match(new RegExp(`<form[^>]*id="${id}"[\\s\\S]*?</form>`))?.[0] ?? '';
+      const box = form.match(/<div[^>]*data-turnstile[^>]*>/)?.[0] ?? '';
+      assert.ok(box, `${path}: widget container missing`);
+      assert.match(box, new RegExp(`data-sitekey="${TURNSTILE_SITE_KEY}"`), `${path}: site key`);
+      assert.ok(form.indexOf('data-turnstile') < form.indexOf('data-send-mail'), `${path}: widget after the send controls`);
+    }
+  });
+
+  test('the Turnstile script is not loaded on pages without a form, and no CSP is added', () => {
+    for (const { path, html } of pages) {
+      assert.ok(!html.includes('challenges.cloudflare.com/turnstile/v0/api.js"'), `${path}: static Turnstile script`);
+      assert.ok(!/http-equiv="Content-Security-Policy"/i.test(html), `${path}: CSP meta`);
+    }
   });
 });
 
