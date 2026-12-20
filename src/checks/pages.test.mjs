@@ -94,8 +94,8 @@ describe('every page', () => {
   test('each page has its own 1200×630 social image, also for Twitter', () => {
     const seen = new Set();
     for (const { path, html } of pages) {
-      const og = html.match(/<meta property="og:image" content="https?:\/\/[^/]+(\/og\/[a-z0-9-]+\.png)"/)?.[1];
-      assert.ok(og, `${path}: og:image under /og/`);
+      const og = html.match(/<meta property="og:image" content="https?:\/\/[^/]+(\/og\/[a-z0-9-]+\.png|\/og-inicio-v2\.png)"/)?.[1];
+      assert.ok(og, `${path}: og:image under /og/ (or the home's static preview)`);
       assert.ok(!seen.has(og), `${path}: og:image shared with another page`);
       seen.add(og);
       assert.match(html, new RegExp(`<meta name="twitter:image" content="[^"]*${og.replace(/\./g, '\\.')}"`), `${path}: twitter:image`);
@@ -103,6 +103,17 @@ describe('every page', () => {
       assert.equal(png.readUInt32BE(16), 1200, `${og} width`);
       assert.equal(png.readUInt32BE(20), 630, `${og} height`);
     }
+  });
+
+  test('the home serves the approved static preview (byte-identical, under 300 KB); inner pages keep their card', () => {
+    const approved = readFileSync(join(webRoot, 'public/og-inicio-v2.png'));
+    assert.ok(approved.length < 300 * 1024, 'under 300 KB');
+    const home = pages.find((p) => p.path === '/');
+    assert.ok(home, 'home page found');
+    assert.match(home.html, /<meta property="og:image" content="https:\/\/www\.pyramidev\.com\.mx\/og-inicio-v2\.png"/);
+    assert.ok(readFileSync(join(dist, 'og-inicio-v2.png')).equals(approved), 'dist copy identical');
+    assert.ok(!existsSync(join(dist, 'og/inicio.png')), 'no generated home card');
+    assert.match(pages.find((p) => p.path === '/contacto/').html, /<meta property="og:image" content="https:\/\/www\.pyramidev\.com\.mx\/og\/contacto\.png"/);
   });
 
   test('the icon set and the web manifest exist and every page links them', () => {

@@ -55,7 +55,7 @@ Anti-spam (2026-12-14): both forms carry Cloudflare Turnstile (`src/scripts/turn
 
 ## Social images (`scripts/og-images.mjs`)
 
-`npm run build` runs `astro build` and then generates one 1200×630 PNG per page in `dist/og/<slug>.png` from its `og:title`: Base Oscura background, the real logotipo and the isotipo watermark (composited, never redrawn), the title in Inter Tight outlined to paths (opentype.js, no system fonts) and colors read from `src/styles/brand-tokens.css`. `BaseLayout` points `og:image` and `twitter:image` to it unless a page passes `ogImage`.
+`npm run build` runs `astro build` and then generates one 1200×630 PNG per page in `dist/og/<slug>.png` from its `og:title`: Base Oscura background, the real logotipo and the isotipo watermark (composited, never redrawn), the title in Inter Tight outlined to paths (opentype.js, no system fonts) and colors read from `src/styles/brand-tokens.css`. `BaseLayout` points `og:image` and `twitter:image` to it unless a page passes `ogImage`. The home is the exception: it serves the owner-approved static preview `public/og-inicio-v2.png` (2026-12-20; new file name so WhatsApp's per-URL cache refreshes), outside `/og/`, so the script never regenerates it.
 
 ## Effects (`src/scripts/effects.ts`, `src/styles/global.css`)
 

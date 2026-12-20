@@ -25,9 +25,10 @@ const {
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-// Per-page social image, generated after the build by scripts/og-images.mjs from og:title.
+// Per-page social image, generated after the build by scripts/og-images.mjs from og:title; the home uses the
+// owner-approved static preview (public/og-inicio-v2.png, 2026-12-20; new name so WhatsApp's cache refreshes).
 const ogSlug = Astro.url.pathname.replace(/^\/|\/$/g, '').replace(/\//g, '-') || 'inicio';
-const ogImageURL = new URL(ogImage ?? `/og/${ogSlug}.png`, Astro.site);
+const ogImageURL = new URL(ogImage ?? (ogSlug === 'inicio' ? '/og-inicio-v2.png' : `/og/${ogSlug}.png`), Astro.site);
 
 const sameAs = sameAsProfiles(SAME_AS.map((p) => p.url));
 const jsonLd = {
@@ -87,8 +88,8 @@ const jsonLd = {
     <meta property="og:image" content={ogImageURL} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${title.replace(/\s*\|\s*Pyramidev$/, '')}, Pyramidev`} />
-    <meta name="twitter:image:alt" content={`${title.replace(/\s*\|\s*Pyramidev$/, '')}, Pyramidev`} />
+    <meta property="og:image:alt" content={ogSlug === 'inicio' ? 'Pyramidev: software para operaciones críticas' : `${title.replace(/\s*\|\s*Pyramidev$/, '')}, Pyramidev`} />
+    <meta name="twitter:image:alt" content={ogSlug === 'inicio' ? 'Pyramidev: software para operaciones críticas' : `${title.replace(/\s*\|\s*Pyramidev$/, '')}, Pyramidev`} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
